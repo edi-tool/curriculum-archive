@@ -1,11 +1,11 @@
-"""コマンド: fetch(LOD取得) / import-historical(旧版の変換) / build(公開データ生成) / audit(公開物の監査)"""
+"""コマンド: fetch(LOD取得) / import-historical(旧版の変換) / import-commentary(解説の変換) / build(公開データ生成) / audit(公開物の監査)"""
 import argparse
 import json
 import sys
 import time
 from pathlib import Path
 
-from . import OUT, fetch, historical, release
+from . import OUT, commentary, fetch, historical, release
 from .audit import audit
 from .rights import Gate
 
@@ -18,6 +18,8 @@ def main() -> int:
     sub.add_parser("fetch", help="版を固定したLODを取得し、SHA-256を照合する")
     sub.add_parser("build", help="権利ゲートを通して公開用データを作る")
     sub.add_parser("import-historical", help="文部科学省の旧学習指導要領を取得し、data/historical に変換する")
+    c = sub.add_parser("import-commentary", help="文部科学省の学習指導要領解説（PDF）を取得し、data/commentary に変換する（uv run --with pymupdf で動かす）")
+    c.add_argument("ids", nargs="*", help="台帳のid。省くと全冊")
     a = sub.add_parser("audit", help="公開物を監査する")
     a.add_argument("path", nargs="?", type=Path, default=OUT)
     args = ap.parse_args()
@@ -27,6 +29,9 @@ def main() -> int:
     elif args.cmd == "import-historical":
         for k, (n, m) in historical.import_all().items():
             print(f"{k}\t{n}教科等\t{m}項目")
+    elif args.cmd == "import-commentary":
+        for k, n, m in commentary.import_all(args.ids):
+            print(f"{k}\t{n}節\t{m}字")
     elif args.cmd == "build":
         t = time.time()
         print(json.dumps(release.build(), ensure_ascii=False, indent=2))

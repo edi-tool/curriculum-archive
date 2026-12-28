@@ -1,10 +1,13 @@
-export interface Section { c: string; t: string; d: number; n?: string; p?: string; s?: string; g?: string; k?: string[]; r?: string[]; u?: number; note?: string; h?: 1; tb?: { x: string; r?: number; c?: number; h?: true }[][] }
+export interface Section { c: string; t: string; d: number; n?: string; p?: string; s?: string; g?: string; k?: string[]; kc?: string; r?: string[]; u?: number; note?: string; h?: 1; tb?: { x: string; r?: number; c?: number; h?: true }[][] }
 export interface Edition {
   id: string; uri: string; course: string; school: string; school_short: string; name: string; date: string; start: string | null;
   group: string; gazette: string | null; urls: string[]; erid_ids: string[]; ndl: string | null; has_text: boolean; sections: number;
   coded: boolean; abridged: boolean; source: string | null; major: boolean;
   subjects: { slug: string; name: string; count: number }[];
 }
+/** [PDFのページ, 種類（h見出し t文 q指導要領の引用 x省いた図表）, 見出しの段, 文, 引用元の「教科#コード」] */
+export type Block = [page: number, kind: "h" | "t" | "q" | "x", level: number, text: string, source?: string];
+export interface Commentary { id: string; school: string; name: string; edition: string; subjects: string[]; url: string; parts: string[] | null; formula: boolean | null; retrieved_on: string; chars: number; linked: number; sections: { n: number; h: string[]; p: number }[] }
 export interface Doc {
   id: string; title: string; year: number | null; year_note: string; date: string | null; group: string | null; schools: string[];
   category: string; type: string; format: string; url: string; found_at: string | null; access: string; publication: string;

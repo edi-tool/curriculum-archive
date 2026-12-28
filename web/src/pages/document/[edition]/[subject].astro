@@ -1,6 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import { editionLabel, editions, gradesOf, href, jdate, sections } from "../../../lib/data.ts";
+import { commentary, editionLabel, editions, gradesOf, href, jdate, sections } from "../../../lib/data.ts";
 import { isPartial, sameSubject, subjectLabel } from "../../../lib/labels.ts";
 import type { Section } from "../../../lib/types.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).flatMap((e) => e.subjects.map((s, i) => ({ params: { edition: e.id, subject: s.slug }, props: { e, s, prev: e.subjects[i - 1], next: e.subjects[i + 1] } })));
@@ -13,6 +13,7 @@ const min = Math.min(...secs.map((x) => x.d));
 const isHead = (x: Section) => !!x.h || !x.tb && !(!e.coded && /^[(（]/.test(x.t)) && x.t.trim().length <= 32 && !/[。．]$/.test(x.t.trim()) && (parents.has(x.c) || x.d === min);
 const toc = secs.filter((x) => isHead(x) && x.d - min <= 2);
 const others = editions.filter((x) => x.school === e.school && x.has_text).map((x) => ({ x, hit: x.subjects.find((y) => sameSubject(y.name, s.name)) }));
+const books = commentary.filter((b) => b.edition === e.id && b.subjects.includes(s.slug));
 const grades = gradesOf(e, s.slug);
 const label = subjectLabel(s.name);
 ---
@@ -23,14 +24,14 @@ const label = subjectLabel(s.name);
     <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>前の版と並べてくらべる</a></nav>}
   {grades.length > 1 && <div class="switch" id="grades" role="group" aria-label="学年"><span class="muted">学年</span><button type="button" class="chip" data-grade="" aria-pressed="true">全学年</button>{grades.map((g) => <button type="button" class="chip" data-grade={g} aria-pressed="false">{g}年</button>)}</div>}
   {e.abridged && <p class="note">この版は、文部科学省が「図表・記号等を省略した概要版」として載せているものです。省略のない文章は官報などの原本で確認してください。</p>}
-  <p class="muted">項目の右の「⋯」を押すと、改訂でのちがい、引用、リンクなどが出ます。</p>
+  <p class="muted">項目の右の「⋯」を押すと、{books.length > 0 && "その項目の解説、"}改訂でのちがい、引用、リンクなどが出ます。{books.map((b) => <a href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
   <div class="reader">
     <div class="toc">
       {toc.length > 1 && <details open><summary>目次</summary><ol>{toc.map((x) => <li><a class={`l${x.d - min}`} data-g={x.g} href={`#c${x.c}`}>{x.t.trim()}</a></li>)}</ol></details>}
       <details><summary>ほかの教科</summary><ol>{e.subjects.map((y) => <li><a href={href(`/document/${e.id}/${y.slug}/`)} aria-current={y.slug === s.slug ? "page" : undefined}>{subjectLabel(y.name)}</a></li>)}</ol></details>
     </div>
     <article id="reader" data-edition={e.id} data-slug={s.slug} data-name={`${e.name} ${s.name}`} data-date={jdate(e.date)} data-source={e.source ?? undefined} data-compare={href("/compare/")}>
-      {secs.map((x) => <div class:list={["sec", isHead(x) && `h h${x.d - min}`]} id={`c${x.c}`} style={x.d > min ? `--d:${Math.min(x.d - min, 6)}` : undefined} data-g={x.g} data-k={x.k?.join(" ")} data-u={x.u}>{x.tb ? <div class="table"><table>{x.tb.map((r) => <tr>{r.map((c) => c.h ? <th rowspan={c.r} colspan={c.c}>{c.x}</th> : <td rowspan={c.r} colspan={c.c}>{c.x}</td>)}</tr>)}</table></div> : <p class="body">{x.t.trim()}</p>}<button class="pick" type="button" aria-expanded="false" aria-label="この項目のちがい・引用・リンク">⋯</button></div>)}
+      {secs.map((x) => <div class:list={["sec", isHead(x) && `h h${x.d - min}`]} id={`c${x.c}`} style={x.d > min ? `--d:${Math.min(x.d - min, 6)}` : undefined} data-g={x.g} data-k={x.k?.join(" ")} data-kc={x.kc} data-u={x.u}>{x.tb ? <div class="table"><table>{x.tb.map((r) => <tr>{r.map((c) => c.h ? <th rowspan={c.r} colspan={c.c}>{c.x}</th> : <td rowspan={c.r} colspan={c.c}>{c.x}</td>)}</tr>)}</table></div> : <p class="body">{x.t.trim()}</p>}<button class="pick" type="button" aria-expanded="false" aria-label="この項目のちがい・引用・リンク">⋯</button></div>)}
     </article>
   </div>
   <div id="tools" hidden>

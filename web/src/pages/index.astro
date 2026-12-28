@@ -33,6 +33,9 @@ const picks = ["国語", "算数", "理科", "社会"].map((s) => pair.subjects.
   </section>
 
   <section class="duo">
+    <div class="card"><h2>この文はどういう意味？</h2>
+      <p>文部科学省の解説を、小・中・高の教科ごとに読めます。</p>
+      <p><a class="btn" href={href("/commentary/")}>解説を読む</a></p></div>
     <div class="card"><h2>改訂で何が変わった？</h2>
       <p>前の版と並べて、変わった言葉に色をつけて見られます。</p>
       <ul class="examples">{picks.map((s) => <li><a class="pill" href={href(`/compare/?pair=${pair.id}&subject=${s.slug}`)}>小学校 {subjectLabel(s.name)}</a></li>)}</ul>

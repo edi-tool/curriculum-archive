@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { licenseName, meta } from "../../lib/data.ts";
+import { commentary, licenseName, meta } from "../../lib/data.ts";
 ---
 <Base title="データの出所" description="このサイトが使う外部データの版、取得元、ライセンス、ハッシュ値の一覧。">
   <h1>データの出所</h1>
@@ -10,6 +10,8 @@ import { licenseName, meta } from "../../lib/data.ts";
   </tbody></table></div>
   <h2>1989年・1998年改訂の本文</h2>
   <p>文部科学省ウェブサイトの<a href="https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm">平成元年版</a>と<a href="https://www.mext.go.jp/a_menu/shotou/cs/index.htm">平成10・11年版（平成15年一部改正を含む）</a>から、2026年12月28日に取得しました。学習指導要領コードは付いていないため、このサイトだけの目印を付けています。</p>
+  <h2>解説の本文</h2>
+  <p>文部科学省の<a href="https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm">掲載ページ</a>から、2026年12月28日に取得した{commentary.length}冊です。指導要領の項目とは、解説の中で引かれている文を照合して結んでいます。</p>
   <h2>参照しているサービス</h2>
   <ul>{meta.services.map((s) => <li><a href={s.source_url}>{s.title}</a><span class="muted">　{s.rights_basis}</span></li>)}</ul>
 </Base>

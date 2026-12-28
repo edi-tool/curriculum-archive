@@ -163,5 +163,50 @@
     "decided_on": "2026-12-28",
     "decided_by": "リポジトリ所有者の依頼（遡れる過去の学習指導要領を組み込む）に基づく記録",
     "note": "告示の本文は著作権法第13条第2号により権利の目的とならない。掲載ページの編集部分は、文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）に従う。数式の画像は掲載せず、原典を参照と示す。"
+  },
+  {
+    "decision_id": "RD-MEXT-KAISETSU-SHO",
+    "asset_id": "MEXT-KAISETSU-SHO",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "PDL-1.0",
+    "evidence_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "attribution": "文部科学省「小学校学習指導要領（平成29年告示）解説」 https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm を加工して作成",
+    "decided_on": "2026-12-28",
+    "decided_by": "リポジトリ所有者の依頼（解説の本文を取り込む）に基づく記録。公開はPRのマージで所有者が確定する",
+    "note": "文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）による。解説は告示ではないため、著作権法第13条は根拠にしない。図・写真・表・付録・参考資料・協力者名簿は載せない。対象の冊と範囲は manifest/commentary.json。"
+  },
+  {
+    "decision_id": "RD-MEXT-KAISETSU-CHU",
+    "asset_id": "MEXT-KAISETSU-CHU",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "PDL-1.0",
+    "evidence_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "attribution": "文部科学省「中学校学習指導要領（平成29年告示）解説」 https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm を加工して作成",
+    "decided_on": "2026-12-28",
+    "decided_by": "リポジトリ所有者の依頼（解説の本文を取り込む）に基づく記録。公開はPRのマージで所有者が確定する",
+    "note": "文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）による。解説は告示ではないため、著作権法第13条は根拠にしない。図・写真・表・付録・参考資料・協力者名簿は載せない。対象の冊と範囲は manifest/commentary.json。"
+  },
+  {
+    "decision_id": "RD-MEXT-KAISETSU-KO",
+    "asset_id": "MEXT-KAISETSU-KO",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "PDL-1.0",
+    "evidence_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "attribution": "文部科学省「高等学校学習指導要領（平成30年告示）解説」 https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm を加工して作成",
+    "decided_on": "2026-12-28",
+    "decided_by": "リポジトリ所有者の依頼（解説の本文を取り込む）に基づく記録。公開はPRのマージで所有者が確定する",
+    "note": "文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）による。解説は告示ではないため、著作権法第13条は根拠にしない。図・写真・表・付録・参考資料・協力者名簿は載せない。対象の冊と範囲は manifest/commentary.json。"
   }
 ]

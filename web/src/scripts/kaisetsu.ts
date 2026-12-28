@@ -1,0 +1,12 @@
+import { terms } from "../lib/normalize.ts";
+import { $, highlight } from "./util.ts";
+// 検索や指導要領の本文から来たとき、言葉に色をつけ、来た場所を示す
+const root = $("#kaisetsu"), ts = terms(new URLSearchParams(location.search).get("q") ?? "");
+if (ts.length) for (const p of root.querySelectorAll<HTMLElement>("p[id]")) highlight(p, ts);
+const jump = () => {
+  root.querySelector(".on")?.classList.remove("on");
+  const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (t && root.contains(t)) { t.classList.add("on"); t.scrollIntoView({ block: "center" }); }
+};
+addEventListener("hashchange", jump);
+jump();

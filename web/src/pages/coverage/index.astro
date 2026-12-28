@@ -8,6 +8,7 @@ const cell = (g: string, s: string, c: string) => coverage.find((x) => x.group =
   <h1>載っているもの・いないもの</h1>
   <p class="lead">何が載っていて、何をまだ調べていないかを示します。目録には{docs.length}件あり、うち{meta.stats.documents_pending_review}件は権利を確認している途中です。</p>
   <p class="legend"><span class="st-text">本文あり</span><span class="st-located">所在を確認（件数）</span><span class="st-issued">発行・公表を確認（見られる場所は未調査）</span><span class="st-continued">改訂なし（前の版が続いた時期）</span><span class="st-unsurveyed">未調査</span><span>公表待ち</span></p>
+  <p>本文を読めるのは、1989年改訂以降の学習指導要領と、2017・2018年改訂の<a href={href("/commentary/")}>解説</a>（小・中・高）です。</p>
   <p class="muted">「未調査」は、資料が存在しないという意味ではありません。件数は分冊・別版・複数の掲載元を含むため、資料の種類数とは一致しません。全校種を対象とする資料は、各学校種に数えています。</p>
   <p>年代は、発行された年ではなく、対応する改訂で分けています。たとえば1987年の答申は、1989年の改訂の欄に入れています。根拠にした資料は、各年代のページで確かめられます。</p>
   <p>「解説・指導書」は、時期によって名前がちがいます。小学校と中学校では1989年改訂まで「指導書」、1998年改訂から「学習指導要領解説」です。1958年から2018年までに発行されたことは、<a href={meta.known_source.url}>{meta.known_source.title}</a>（{meta.known_source.publisher}）で確認しました。</p>

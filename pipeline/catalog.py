@@ -3,7 +3,7 @@ import csv
 import json
 import re
 
-from . import MANIFEST
+from . import MANIFEST, commentary
 
 GROUPS = [  # id, 表示名, 開始年, 終了年(含む), 説明
     ("1947", "1947–57年 試案期", 1947, 1957, "手引きとして示された試案と、その改訂版の時期。"),
@@ -122,14 +122,15 @@ def known_publications() -> dict:
 
 def coverage(docs: list[dict], editions: list[dict], known: list[dict] = (), source: dict | None = None) -> list[dict]:
     """年代×学校種×資料種の所在。0件は「欠落」ではなく「未調査」とする。"""
-    with_text = {(e["group"], e["school_short"]) for e in editions if e["has_text"]}
+    with_text = {(e["group"], e["school_short"], "指導要領") for e in editions if e["has_text"]}
+    with_text |= {("2017", b["school"][0], "解説・指導書") for b in commentary.books()}
     issued = {(k["group"], s, k["category"]): k for k in known for s in k["schools"]}
     cells = []
     for g in GROUPS:
         for s in SCHOOLS:
             for c in CATEGORIES:
                 hits = [d for d in docs if d["group"] == g[0] and s in d["schools"] and d["category"] == c]
-                if c == "指導要領" and (g[0], s) in with_text:
+                if (g[0], s, c) in with_text:
                     state = "text"
                 elif hits:
                     state = "located"

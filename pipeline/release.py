@@ -7,7 +7,7 @@ from itertools import combinations
 
 from . import MANIFEST, OUT
 from . import align as al
-from . import catalog, fetch, historical, lod
+from . import catalog, commentary, fetch, historical, lod
 from .rights import Gate
 
 COS_TEXT = ("LOD-COS-ITEMS", "LOD-COS-HIERARCHY")
@@ -132,6 +132,15 @@ def build() -> dict:
         if len({s["slug"] for s in e["subjects"]}) != len(e["subjects"]):
             raise ValueError(f"教科のslugが重複: {e['id']}")
 
+    kc = write_commentary(gate, per_edition)
+    for e in editions:   # 解説へのリンクを付けて書き直す
+        for uri, secs in per_edition.get(e["id"], {}).items():
+            links = [s for s in secs if (e["id"], s["c"]) in kc]
+            for s in links:
+                s["kc"] = kc[e["id"], s["c"]]
+            if links:
+                write(f"text/{e['id']}/{lod.slug_of(secs[0]['c'])}.json", {"rights": text_decisions, "edition": e["id"], "subject": areas[uri]["label"], "sections": secs})
+
     # 検索索引。同じ細目が複数の版にあるときは1行にまとめ、版の一覧を持たせる
     by_course: dict[str, list[dict]] = defaultdict(list)
     for e in editions:
@@ -196,6 +205,7 @@ def build() -> dict:
         "documents": len(docs), "seed_documents": sum(d["origin"] == "seed" for d in docs),
         "editions": len(editions), "editions_with_text": sum(e["has_text"] for e in editions),
         "sections": sum(f["count"] for f in search_files), "coded_sections": len(items), "commentary_links": sum(len(i["commentary"]) for i in items.values()),
+        "commentary_books": len(commentary.books()), "commentary_items": len(kc),
         "textbook_units": len(tb["units"]), "textbook_links": sum(unit_count.values()),
         "documents_pending_review": sum(d["publication"] == "pending_review" for d in docs),
     }
@@ -204,6 +214,30 @@ def build() -> dict:
                         "schools": catalog.SCHOOLS, "categories": catalog.CATEGORIES, "search": search_files,
                         "sources": fetch.sources(), "services": services})
     return stats
+
+
+def write_commentary(gate: Gate, per_edition: dict) -> dict[tuple[str, str], str]:
+    """解説の本文を冊ごとに書き、{(版, コード): "冊/節#b番号"} を返す。"""
+    index, out = [], {}
+    for book in commentary.books():
+        rights = gate.require_text(book["asset"])   # 冊ごとに承認を確かめる
+        secs = commentary.load(book["id"])["sections"]
+        subjects = {lod.slug_of(v[0]["c"]): v for v in per_edition[book["edition"]].values()}
+        if missing := set(book["subjects"]) - set(subjects):
+            raise ValueError(f"{book['id']}: 版にない教科 {missing}")
+        links = commentary.link(book, secs, subjects)
+        back: dict[tuple[int, int], str] = {}
+        for slug in book["subjects"]:
+            for item in subjects[slug]:
+                if item["c"] in links:
+                    out[book["edition"], item["c"]] = "{}/{}#b{}".format(book["id"], *links[item["c"]])
+                    back.setdefault(links[item["c"]], f"{slug}#{item['c']}")
+        write(f"commentary/{book['id']}.json", {"rights": rights, "id": book["id"], "sections": [
+            s | {"b": [[*b, back[s["n"], i]] if (s["n"], i) in back else b for i, b in enumerate(s["b"])]} for s in secs]})
+        index.append({k: book.get(k) for k in ("id", "school", "name", "edition", "subjects", "url", "parts", "formula", "retrieved_on")} | {
+            "chars": sum(len(b[3]) for s in secs for b in s["b"]), "linked": len(links), "sections": [{"n": s["n"], "h": s["h"], "p": s["p"]} for s in secs]})
+    write("commentary/index.json", index)
+    return out
 
 
 def compare(a: dict, b: dict, per_edition: dict, areas: dict, rights: list[str]) -> dict:
