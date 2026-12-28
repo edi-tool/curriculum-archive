@@ -21,4 +21,4 @@ export interface Meta {
   search: { course: string; school: string; short: string; group: string; count: number }[];
   sources: Source[]; services: { record_id: string; title: string; source_url: string; terms_url: string; rights_basis: string }[];
 }
-export type CoverageCell = { group: string; school: string; category: string; count: number; state: string; note?: string };
+export type CoverageCell = { group: string; school: string; category: string; count: number; state: string; note?: string; source?: { title: string; url: string } };

@@ -120,7 +120,7 @@ footer p { max-width: 52rem; margin: .3rem 0; } footer nav { display: flex; flex
 .path { margin: 0 0 .4rem; } .btn.small { min-height: 2.25rem; font-size: .9rem; } .chip.none { border-style: dashed; color: var(--sub); }
 .eragrid td { min-width: 7rem; } .eragrid th[scope], .eragrid tbody th { white-space: nowrap; } .eragrid tbody th .muted { display: block; font-weight: 400; }
 .read { display: block; width: fit-content; background: var(--accent); color: #fff; border-radius: 999px; padding: .2rem 1rem; margin: 0 0 .3rem; text-decoration: none; font-size: .9rem; } .read:hover { background: var(--accent-dark); }
-.where { display: inline-block; padding: .2rem 0; } .st-issued { background: #fff; border: 1px dashed #9fb0b5; } .toc a[hidden] { display: none; }
+.where { display: inline-block; padding: .2rem 0; } .st-issued { background: #fff; border: 1px dashed #9fb0b5; } .st-continued { background: #f3f4f6; } .toc a[hidden] { display: none; }
 .sec .table td, .sec .table th { white-space: pre-line; }
 .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1rem; } .themes .card h3 { margin: 0; } .themes .card p { margin: .2rem 0 .7rem; } .themes .examples { margin: 0; } .pill .n { margin-left: .5em; font-size: .8rem; color: var(--sub); }
 h1, h2, .hero p, .lead { word-break: auto-phrase; }

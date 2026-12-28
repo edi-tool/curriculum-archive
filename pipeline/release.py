@@ -188,7 +188,8 @@ def build() -> dict:
     docs, services = catalog.build(editions)
     write("catalog.json", docs)
     write("editions.json", editions)
-    write("coverage.json", catalog.coverage(docs, editions, catalog.known_publications()["items"]))
+    known = catalog.known_publications()
+    write("coverage.json", catalog.coverage(docs, editions, known["items"], {k: known["source"][k] for k in ("title", "url")}))
     write("compare/index.json", pairs)
     write("rights-decisions.json", json.loads((MANIFEST / "rights-decisions.json").read_text("utf-8")))
     stats = {
@@ -199,7 +200,7 @@ def build() -> dict:
         "documents_pending_review": sum(d["publication"] == "pending_review" for d in docs),
     }
     write("next.json", json.loads((MANIFEST / "next-revision.json").read_text("utf-8")))
-    write("meta.json", {"stats": stats, "known_source": catalog.known_publications()["source"], "groups": [dict(zip(("id", "label", "from", "to", "note"), g)) for g in catalog.GROUPS],
+    write("meta.json", {"stats": stats, "known_source": known["source"], "groups": [dict(zip(("id", "label", "from", "to", "note"), g)) for g in catalog.GROUPS],
                         "schools": catalog.SCHOOLS, "categories": catalog.CATEGORIES, "search": search_files,
                         "sources": fetch.sources(), "services": services})
     return stats

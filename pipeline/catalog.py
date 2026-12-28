@@ -34,7 +34,7 @@ def group_of(year: int) -> str:
 
 
 def schools_of(raw: str, title: str) -> list[str]:
-    if _SNES.search(title) and raw not in ("全校種", "複数"):
+    if _SNES.search(title) and raw not in ("全校種", "複数", "小中特支"):
         return ["特支"]
     if raw in ("全校種", "複数", "全対象校種"):
         return list(SCHOOLS)
@@ -103,19 +103,27 @@ def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
             "missing": "", "checked_on": "2026-12-28", "erid_id": None, "edition": ed["id"],
             "gazette": ed["gazette"], "ndl": ed["ndl"], "origin": "mext" if mext else "lod",
         })
+    for a in additional():
+        docs.append({k: a[k] for k in ("id", "title", "year", "year_note", "date", "group", "schools", "category", "type", "format", "url", "found_at", "access", "rights_basis", "terms_url", "ndl")}
+                    | {"publication": "link_only", "missing": a["note"], "checked_on": "2026-12-28", "erid_id": None, "edition": None, "gazette": None, "origin": "added"})
     docs.sort(key=lambda d: (d["year"] or 0, d["date"] or "", d["id"]))
     return docs, services
 
 
+def additional() -> list[dict]:
+    """収集台帳のあとに、原本か書誌を開いて確かめた資料。改訂の区分(group)は、発行年でなく対応する改訂で決める。"""
+    return json.loads((MANIFEST / "additional-sources.json").read_text("utf-8"))
+
+
 def known_publications() -> dict:
-    """発行された事実は分かるが、閲覧できる場所をまだ調べていない資料。"""
+    """発行・公表された事実は分かるが、閲覧できる場所をまだ調べていない資料と、改訂がなかったと確かめた時期。"""
     return json.loads((MANIFEST / "known-publications.json").read_text("utf-8"))
 
 
-def coverage(docs: list[dict], editions: list[dict], known: list[dict] = ()) -> list[dict]:
+def coverage(docs: list[dict], editions: list[dict], known: list[dict] = (), source: dict | None = None) -> list[dict]:
     """年代×学校種×資料種の所在。0件は「欠落」ではなく「未調査」とする。"""
     with_text = {(e["group"], e["school_short"]) for e in editions if e["has_text"]}
-    issued = {(k["group"], s, k["category"]): k["note"] for k in known for s in k["schools"]}
+    issued = {(k["group"], s, k["category"]): k for k in known for s in k["schools"]}
     cells = []
     for g in GROUPS:
         for s in SCHOOLS:
@@ -131,5 +139,8 @@ def coverage(docs: list[dict], editions: list[dict], known: list[dict] = ()) -> 
                     state = "issued"
                 else:
                     state = "unsurveyed"
-                cells.append({"group": g[0], "school": s, "category": c, "count": len(hits), "state": state} | ({"note": issued[g[0], s, c]} if state == "issued" else {}))
+                k = issued.get((g[0], s, c)) if state == "issued" else None
+                if k:
+                    state = k.get("state", "issued")
+                cells.append({"group": g[0], "school": s, "category": c, "count": len(hits), "state": state} | ({"note": k["note"], "source": k.get("source", source)} if k else {}))
     return cells

@@ -1,4 +1,5 @@
 import { ranges, terms } from "../lib/normalize.ts";
+import { tableText } from "../lib/table.ts";
 import { $, copy, el, getJSON } from "./util.ts";
 
 const root = $("#reader");
@@ -38,7 +39,8 @@ root.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && current) { const b = current.querySelector<HTMLElement>(".pick"); close(); b?.focus(); } });
 
 $("#t-cite").onclick = (e) => {
-  const text = (current!.querySelector(".body") ?? current!.querySelector("table"))!.textContent!.trim(), code = current!.id.slice(1);
+  const table = current!.querySelector("table"), code = current!.id.slice(1);
+  const text = current!.querySelector(".body")?.textContent!.trim() ?? tableText([...table!.rows].map((r) => [...r.cells].map((c) => ({ text: c.textContent!, r: c.rowSpan, c: c.colSpan }))));
   copy(`「${text}」（${name}、${date}${source ? "" : `、学習指導要領コード ${code}`}）\n出典: ${source ? `文部科学省「旧学習指導要領」 ${source} を加工` : "文部科学省「学習指導要領コードのコード表（全体版）」を基にした学習指導要領LOD（CC BY 4.0）"}\n${permalink(code)}`, e.currentTarget as HTMLElement);
 };
 $("#t-link").onclick = (e) => copy(permalink(current!.id.slice(1)), e.currentTarget as HTMLElement);
