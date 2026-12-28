@@ -22,6 +22,6 @@
 
 ## 表示例
 
-> 「学習指導要領アーカイブ」（https://github.com/napple02/curriculum-archive）、CC BY 4.0。学習指導要領LOD（教育データプラス研究会、CC BY 4.0、https://w3id.org/jp-cos/）を加工。
+> 「学習指導要領アーカイブ」（https://github.com/edi-tool/curriculum-archive）、CC BY 4.0。学習指導要領LOD（教育データプラス研究会、CC BY 4.0、https://w3id.org/jp-cos/）を加工。
 
 本文を使う場合は、学習指導要領LODと文部科学省のコード表の出典も示してください。加工したデータを、国や文部科学省が作成したもののように示さないでください。

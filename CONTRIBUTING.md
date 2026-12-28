@@ -1,6 +1,6 @@
 # 協力のしかた
 
-誤字、新旧対応の誤り、未収録の資料、権利上の問題は [Issue](https://github.com/napple02/curriculum-archive/issues) でお知らせください。
+誤字、新旧対応の誤り、未収録の資料、権利上の問題は [Issue](https://github.com/edi-tool/curriculum-archive/issues) でお知らせください。
 
 - 資料を知らせるときは、資料名、発行年、所在（URLや所蔵館）、分かれば告示番号と利用条件を書いてください。
 - 権利の確認できていない本文・画像・OCR結果を、IssueやPull Requestに貼らないでください。
