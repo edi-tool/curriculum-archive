@@ -232,3 +232,4 @@ node_modules/
 test-results/
 playwright-report/
 !web/src/lib/
+.pytest_tmp/
