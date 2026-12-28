@@ -58,7 +58,7 @@ function render() {
   const has = ts.length > 0;
   $("#intro").hidden = has;
   $("#found").hidden = !has;
-  if (!has) { status.textContent = ""; return; }
+  if (!has) { status.textContent = ""; list.replaceChildren(); more.hidden = true; return; }
   if (!ready) { status.textContent = "本文を読み込んでいます…"; return; }
   const textHits = matchRows(rows, state.q);
   const docHits = docs.filter((d) => ts.every((t) => d.norm.includes(t)));
