@@ -133,5 +133,35 @@
     "decided_on": "2026-12-28",
     "decided_by": "リポジトリ所有者の方針（LODを最優先の外部データ基盤とし、原典のライセンスを維持する）に基づく記録",
     "note": "配布元がデータセット全体に付したライセンスを根拠とする。細目ごとの第三者権利の個別審査は行っていない。教科書の本文・紙面は含まない。"
+  },
+  {
+    "decision_id": "RD-MEXT-CS-1989",
+    "asset_id": "MEXT-CS-1989",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "PDL-1.0",
+    "evidence_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "attribution": "文部科学省「旧学習指導要領（平成元年改訂）」 https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm を加工して作成",
+    "decided_on": "2026-12-28",
+    "decided_by": "リポジトリ所有者の依頼（遡れる過去の学習指導要領を組み込む）に基づく記録",
+    "note": "告示の本文は著作権法第13条第2号により権利の目的とならない。掲載ページの編集部分は、文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）に従う。数式の画像は掲載せず、原典を参照と示す。"
+  },
+  {
+    "decision_id": "RD-MEXT-CS-1998",
+    "asset_id": "MEXT-CS-1998",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "PDL-1.0",
+    "evidence_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "attribution": "文部科学省「旧学習指導要領（平成10・11年改訂と平成15年一部改正）」 https://www.mext.go.jp/a_menu/shotou/cs/index.htm を加工して作成",
+    "decided_on": "2026-12-28",
+    "decided_by": "リポジトリ所有者の依頼（遡れる過去の学習指導要領を組み込む）に基づく記録",
+    "note": "告示の本文は著作権法第13条第2号により権利の目的とならない。掲載ページの編集部分は、文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）に従う。数式の画像は掲載せず、原典を参照と示す。"
   }
 ]

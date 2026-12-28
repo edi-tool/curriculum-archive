@@ -157,7 +157,8 @@
     "origin": {
       "enum": [
         "seed",
-        "lod"
+        "lod",
+        "mext"
       ]
     }
   },

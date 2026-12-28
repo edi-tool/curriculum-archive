@@ -12,6 +12,13 @@
 - 原データ: 文部科学省「学習指導要領コードのコード表（全体版）」 https://www.mext.go.jp/a_menu/other/data_00002.htm
 - 加工: 版・教科ごとに分割してJSONに変換。検索用の正規化文字列と新旧対応の候補を付加。本文の文字は変更していない
 
+### 旧学習指導要領（1989年・1998年改訂）
+
+- 作成・公開元: 文部科学省 https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm ／ https://www.mext.go.jp/a_menu/shotou/cs/index.htm
+- 取得日: 2026年12月28日
+- 条件: 告示の本文は著作権法第13条第2号。掲載ページは文部科学省ウェブサイト利用規約
+- 加工: HTMLを項目ごとに区切り、階層・学年・このプロジェクト独自の識別子を付けてJSONに変換。文字は変更していない。数式の画像は載せず「数式は原典を参照」と示した
+
 ### 教科書LOD
 
 - 公開元: https://w3id.org/jp-textbook/ ／ https://github.com/jp-textbook/jp-textbook.github.io

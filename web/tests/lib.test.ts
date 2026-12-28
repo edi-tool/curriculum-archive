@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { diff } from "../src/lib/diff.ts";
-import { matchRows, toRows, type CourseFile } from "../src/lib/match.ts";
+import { diff, sides } from "../src/lib/diff.ts";
+import { expand, matchRows, toRows, type CourseFile } from "../src/lib/match.ts";
 import { normalize, ranges } from "../src/lib/normalize.ts";
+import { everydayWords } from "../src/lib/words.ts";
 import type { Meta } from "../src/lib/types.ts";
 
 const json = <T>(p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as T;
@@ -24,6 +25,15 @@ test("差分から旧版と新版を復元できる", () => {
   }
 });
 
+test("読点や空白のちがいには色を付けず、原文は変えない", () => {
+  const a = "（1）数量や図形についての算数的活動を通して、基礎的な知識を身に付ける。", b = "(1) 数量や図形についての，\n基礎的・基本的な知識を身に付ける。";
+  const [l, r] = sides(a, b);
+  assert.equal(l.map((o) => o[1]).join(""), a);
+  assert.equal(r.map((o) => o[1]).join(""), b);
+  assert.ok(![...l, ...r].some((o) => o[0] !== "=" && /^[\s、，。]+$/.test(o[1])));
+  assert.deepEqual(sides("計算、測定", "計算，　測定").flat().filter((o) => o[0] !== "="), []);
+});
+
 // 検索の固定テスト: [検索語, 見つかるべき教科名, 学校種の略称]。教科名が空なら0件であるべき語
 const golden: [string, string, string][] = [
   ["分数", "算数", "小"], ["分数 6年", "算数", "小"], ["算数 分数", "算数", "小"], ["割合", "算数", "小"], ["割合 5年", "算数", "小"], ["小数", "算数", "小"], ["九九", "算数", "小"],
@@ -36,13 +46,22 @@ const golden: [string, string, string][] = [
 ];
 test(`検索の固定テスト ${golden.length}件`, () => {
   const meta = json<Meta>("../public/data/meta.json");
-  const rows = meta.search.flatMap((s) => toRows(json<CourseFile>(`../public/data/search/${s.course}.json`), s.short));
-  assert.equal(new Set(rows.map((r) => r.code)).size, meta.stats.sections);
+  const rows = meta.search.flatMap((s) => toRows(json<CourseFile>(`../public/data/search/${s.course}.json`), s.short, s.group));
+  assert.equal(rows.length, meta.stats.sections);
+  assert.equal(new Set(rows.filter((r) => !r.code.includes("-")).map((r) => r.code)).size, meta.stats.coded_sections);
   const t = performance.now();
   for (const [q, subject, short] of golden) {
     const hits = matchRows(rows, q);
     if (!subject) assert.equal(hits.length, 0, q);
     else assert.ok(hits.some((r) => r.subject[2] === subject && r.short === short), `「${q}」が ${short}・${subject} で見つからない（全${hits.length}件）`);
   }
-  assert.ok((performance.now() - t) / golden.length < 100, "1回の検索が100msを超える");
+  // ふだんの言葉でも、いまの版の項目が見つかる
+  const now = rows.filter((r) => r.era === "2017");
+  for (const w of everydayWords) assert.ok(matchRows(now, w).length, `「${w}」で何も見つからない`);
+  for (const w of [...new Set(everydayWords.flatMap((x) => expand(x).flatMap((e) => e.slice(1))))]) assert.ok(now.some((r) => r.norm.includes(w)), `対応先の「${w}」が、いまの版にない`);
+  assert.ok(matchRows(now, "かけ算 3年").some((r) => r.subject[2] === "算数" && r.norm.includes("乗法")));
+  assert.equal(matchRows(now, "かけ算", true).filter((r) => !r.norm.includes("かけ算")).length, 0);
+  // 旧版も見つかる
+  assert.ok(matchRows(rows, "算数的活動").some((r) => r.era === "1998") && matchRows(rows, "格技").every((r) => r.era !== "2017"));
+  assert.ok((performance.now() - t) / (golden.length + everydayWords.length) < 100, "1回の検索が100msを超える");
 });

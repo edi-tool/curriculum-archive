@@ -1,7 +1,8 @@
-export interface Section { c: string; t: string; d: number; n?: string; p?: string; s?: string; g?: string; k?: string[]; r?: string[]; u?: number; note?: string }
+export interface Section { c: string; t: string; d: number; n?: string; p?: string; s?: string; g?: string; k?: string[]; r?: string[]; u?: number; note?: string; h?: 1; tb?: { x: string; r?: number; c?: number; h?: true }[][] }
 export interface Edition {
   id: string; uri: string; course: string; school: string; school_short: string; name: string; date: string; start: string | null;
   group: string; gazette: string | null; urls: string[]; erid_ids: string[]; ndl: string | null; has_text: boolean; sections: number;
+  coded: boolean; abridged: boolean; source: string | null; major: boolean;
   subjects: { slug: string; name: string; count: number }[];
 }
 export interface Doc {
@@ -14,9 +15,10 @@ export interface Group { id: string; label: string; from: number; to: number; no
 export interface Counts { same: number; similar: number; added: number; removed: number }
 export interface Pair { id: string; from: string; to: string; school: string; subjects: { slug: string; name: string; old_name: string | null; left: string | null; right: string | null; n: Counts }[] }
 export interface Source { id: string; dataset: string; homepage: string; repository: string; commit: string; file: string; url: string; dataset_version: string; license: string; sha256: string; description: string; retrieved_on: string }
+export interface Next { title: string; number: string; date: string; pages: number; url: string; summary_url: string; themes: { title: string; lead: string; items: { word: string; page: number }[] }[]; subjects: { word: string; page: number }[] }
 export interface Meta {
-  stats: Record<string, number>; groups: Group[]; schools: string[]; categories: string[];
+  stats: Record<string, number>; known_source: { title: string; publisher: string; url: string; updated: string }; groups: Group[]; schools: string[]; categories: string[];
   search: { course: string; school: string; short: string; group: string; count: number }[];
   sources: Source[]; services: { record_id: string; title: string; source_url: string; terms_url: string; rights_basis: string }[];
 }
-export type CoverageCell = { group: string; school: string; category: string; count: number; state: string };
+export type CoverageCell = { group: string; school: string; category: string; count: number; state: string; note?: string };

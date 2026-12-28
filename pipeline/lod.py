@@ -63,7 +63,12 @@ def subject_label(area_uri: str, name: str) -> str:
 
 
 def slug_of(code: str) -> str:
-    """教科等を表すコード先頭3桁。小文字はxを前置し、大文字小文字を区別しない環境でも衝突させない。"""
+    """教科等を表すコード先頭3桁。小文字はxを前置し、大文字小文字を区別しない環境でも衝突させない。
+
+    コードのない旧版の識別子（kokugo-1a2b3c4d）は、最後のハイフンより前を使う。
+    """
+    if "-" in code:
+        return code.rsplit("-", 1)[0]
     return "".join("x" + c if c.islower() else c.lower() for c in code[:3])
 
 
@@ -86,7 +91,20 @@ def load_editions(path: Path) -> list[dict]:
             "ndl": next((u for u in see if "ndl.go.jp" in u), None),
             "has_text": False,
         })
-    return sorted(out, key=lambda e: (list(MAIN_SCHOOL.values()).index((*_school_key(e),)), e["date"]))
+    return sort_editions(out)
+
+
+def sort_editions(es: list[dict]) -> list[dict]:
+    return sorted(es, key=lambda e: (list(MAIN_SCHOOL.values()).index(_school_key(e)), e["date"]))
+
+
+def new_edition(e: dict) -> dict:
+    """LODに版の情報がない旧版（幼稚園・特別支援学校）を補う。"""
+    slug, school, short = MAIN_SCHOOL[e["new"]["course"]]
+    n = e["new"]
+    return {"id": e["id"], "uri": "", "course": "-".join(e["id"].split("-")[:-1]) if e["id"].count("-") else e["id"],
+            "school": school, "school_short": short, "name": n["name"], "date": n["date"], "start": n["start"],
+            "group": group_of(int(n["date"][:4])), "gazette": n["gazette"], "urls": [], "erid_ids": [], "ndl": None, "has_text": False}
 
 
 def _school_key(e: dict) -> tuple:

@@ -1,0 +1,29 @@
+{
+  "note": "文部科学省ウェブサイトの旧学習指導要領。LODに版の情報があるものは uri の版に本文を加え、無いものは版の情報も補う。",
+  "date_evidence": ["https://www.mext.go.jp/a_menu/shotou/ikkan/3/990301.htm", "https://www.mext.go.jp/a_menu/shotou/cs/1320853.htm", "https://www.mext.go.jp/a_menu/shotou/cs/1320953.htm"],
+  "editions": [
+    {"id": "kindergarten-1989-1989", "page": "old-cs/1322225", "asset": "MEXT-CS-1989", "new": {"course": "Kindergarten", "name": "幼稚園教育要領 1989年3月 告示", "date": "1989-03-15", "start": "1990-04-01", "gazette": "平成元年 文部省告示第23号"}},
+    {"id": "kindergarten-1998-1998", "page": "cs/1319940", "asset": "MEXT-CS-1998", "new": {"course": "Kindergarten", "name": "幼稚園教育要領 1998年12月 告示", "date": "1998-12-14", "start": "2000-04-01", "gazette": "平成10年 文部省告示第174号"}},
+    {"id": "elementary-1989-1989", "page": "old-cs/1322235", "asset": "MEXT-CS-1989"},
+    {"id": "elementary-1998-1998", "page": "cs/1319941", "asset": "MEXT-CS-1998"},
+    {"id": "elementary-1998-2003", "page": "cs/1320008", "asset": "MEXT-CS-1998"},
+    {"id": "lower-secondary-1989-1989", "page": "old-cs/1322455", "asset": "MEXT-CS-1989"},
+    {"id": "lower-secondary-1998-1998", "page": "cs/1320061", "asset": "MEXT-CS-1998"},
+    {"id": "lower-secondary-1998-2003", "page": "cs/1320101", "asset": "MEXT-CS-1998"},
+    {"id": "upper-secondary-1989-1989", "page": "old-cs/1322503", "asset": "MEXT-CS-1989"},
+    {"id": "upper-secondary-1999-1999", "page": "cs/1320144", "asset": "MEXT-CS-1998"},
+    {"id": "upper-secondary-1999-2003-12", "page": "cs/1320221", "asset": "MEXT-CS-1998"},
+    {"id": "snes-kindergarten-1989-1989", "page": "old-cs/1322575", "asset": "MEXT-CS-1989", "new": {"course": "KindergartenDeptSNES", "name": "盲学校、聾学校及び養護学校幼稚部教育要領 1989年10月 告示", "date": "1989-10-24", "start": "1990-04-01", "gazette": "平成元年 文部省告示第157号"}},
+    {"id": "snes-kindergarten-1999-1999", "page": "cs/1320714", "asset": "MEXT-CS-1998", "new": {"course": "KindergartenDeptSNES", "name": "盲学校、聾学校及び養護学校幼稚部教育要領 1999年3月 告示", "date": "1999-03-29", "start": null, "gazette": null}},
+    {"id": "snes-elementary-lower-1989-1989", "page": "old-cs/1322580", "asset": "MEXT-CS-1989", "new": {"course": "ElementaryAndLowerSecondaryDeptSNES", "name": "盲学校、聾学校及び養護学校小学部・中学部学習指導要領 1989年10月 告示", "date": "1989-10-24", "start": null, "gazette": "平成元年 文部省告示第157号"}},
+    {"id": "snes-elementary-lower-1999-1999", "page": "cs/1320718", "asset": "MEXT-CS-1998", "new": {"course": "ElementaryAndLowerSecondaryDeptSNES", "name": "盲学校、聾学校及び養護学校小学部・中学部学習指導要領 1999年3月 告示", "date": "1999-03-29", "start": null, "gazette": "平成11年 文部省告示第61号"}},
+    {"id": "snes-elementary-lower-1999-2003", "page": "cs/1320719", "asset": "MEXT-CS-1998", "new": {"course": "ElementaryAndLowerSecondaryDeptSNES", "name": "盲学校、聾学校及び養護学校小学部・中学部学習指導要領 2003年12月 一部改正", "date": "2003-12-26", "start": null, "gazette": "平成15年 文部科学省告示第173号"}},
+    {"id": "snes-upper-1989-1989", "page": "old-cs/1322598", "asset": "MEXT-CS-1989", "new": {"course": "UpperSecondaryDeptSNES", "name": "盲学校、聾学校及び養護学校高等部学習指導要領 1989年10月 告示", "date": "1989-10-24", "start": null, "gazette": "平成元年 文部省告示第157号"}},
+    {"id": "snes-upper-1999-1999", "page": "cs/1320854", "asset": "MEXT-CS-1998", "new": {"course": "UpperSecondaryDeptSNES", "name": "盲学校、聾学校及び養護学校高等部学習指導要領 1999年3月 告示", "date": "1999-03-29", "start": null, "gazette": "平成11年 文部省告示第62号"}},
+    {"id": "snes-upper-1999-2003", "page": "cs/1320895", "asset": "MEXT-CS-1998", "new": {"course": "UpperSecondaryDeptSNES", "name": "盲学校、聾学校及び養護学校高等部学習指導要領 2003年12月 一部改正", "date": "2003-12-26", "start": null, "gazette": "平成15年 文部科学省告示第173号"}}
+  ],
+  "date_fixes": [
+    {"id": "elementary-1998-2003", "date": "2003-12-26", "reason": "LODは2003-12-16とするが、文部科学省のページは平成15年12月26日の一部改正とし、同じ官報（号外第296号）を引く中学校の版も12月26日のため"},
+    {"id": "upper-secondary-1999-2003-12", "date": "2003-12-26", "reason": "同上"}
+  ]
+}

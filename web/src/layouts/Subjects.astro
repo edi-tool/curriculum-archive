@@ -1,0 +1,8 @@
+---
+import type { Edition } from "../lib/types.ts";
+import { gradesOf, href } from "../lib/data.ts";
+import { glyph, subjectLabel } from "../lib/labels.ts";
+interface Props { e: Edition; grades?: boolean }
+const { e, grades } = Astro.props;
+---
+<ul class="tiles">{e.subjects.map((s) => <li data-g={grades ? gradesOf(e, s.slug).join(" ") || undefined : undefined}><a class="tile" href={href(`/document/${e.id}/${s.slug}/`)}><span class="glyph" aria-hidden="true">{glyph(s.name)}</span><span>{subjectLabel(s.name)}</span></a></li>)}</ul>
