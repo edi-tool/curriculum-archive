@@ -24,7 +24,7 @@ share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-MANIFEST
+# MANIFEST（Windowsでは manifest/ に一致するため除外しない）
 
 # PyInstaller
 #   Usually these files are written by a python script from a template
@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# curriculum-archive
+private_cache/
+web/public/data/
+web/dist/
+web/.astro/
+web/node_modules/
+node_modules/
+test-results/
+playwright-report/
+!web/src/lib/
+.pytest_tmp/

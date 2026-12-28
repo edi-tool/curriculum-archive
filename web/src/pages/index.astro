@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { docs, editions, href, meta } from "../lib/data.ts";
+const latest = ["kindergarten-2017-2017", "elementary-2017-2017", "lower-secondary-2017-2017", "upper-secondary-2018-2018", "snes-kindergarten-2017-2017", "snes-elementary-lower-2017-2017", "snes-upper-2019-2019"].map((id) => editions.find((e) => e.id === id)!);
+const ex = ["分数", "見方・考え方", "割合 5年", "主体的・対話的で深い学び", "プログラミング"];
+---
+<Base>
+  <h1>学習指導要領を、改訂をまたいで調べる</h1>
+  <form class="search" action={href("/search/")} role="search">
+    <input type="search" name="q" aria-label="調べたい言葉、または学習指導要領コード" placeholder="例：分数、道徳、16桁のコード" autocomplete="off" />
+    <button class="btn primary">検索</button>
+  </form>
+  <ul class="examples">{ex.map((q) => <li><a href={href(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a></li>)}</ul>
+
+  <h2>現行の学習指導要領を読む</h2>
+  <ul class="subjects">{latest.map((e) => <li><a class="btn" href={href(`/document/${e.id}/`)}>{e.school}</a></li>)}</ul>
+  <p><a href={href("/compare/")}>2008年版と2017年版を並べて比べる</a></p>
+
+  <h2>年代からたどる</h2>
+  <p class="lead">1947年の試案から次期改訂の答申まで、{docs.length}件の資料の所在を記録しています。本文をこのサイトで読めるのは2008年改訂以降です。それより前は、原典や所蔵先へのリンクと官報の情報を載せています。</p>
+  <div class="eras">{meta.groups.map((g) => {
+    const n = docs.filter((d) => d.group === g.id).length;
+    const text = editions.some((e) => e.group === g.id && e.has_text);
+    return <div class="era-row"><h3><a href={href(`/archive/${g.id}/`)}>{g.label}</a></h3><p>{g.note}<span class="muted">　資料{n}件{text && "・本文あり"}</span></p></div>;
+  })}</div>
+</Base>

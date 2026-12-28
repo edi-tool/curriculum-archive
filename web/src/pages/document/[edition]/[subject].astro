@@ -1,0 +1,40 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { editionLabel, editions, href, jdate, sections } from "../../../lib/data.ts";
+import type { Section } from "../../../lib/types.ts";
+export const getStaticPaths = () => editions.filter((e) => e.has_text).flatMap((e) => e.subjects.map((s, i) => ({ params: { edition: e.id, subject: s.slug }, props: { e, s, prev: e.subjects[i - 1], next: e.subjects[i + 1] } })));
+const { e, s, prev, next } = Astro.props;
+const { sections: secs } = sections(e.id, s.slug);
+const parents = new Set<string>();
+secs.forEach((x, i) => { if (secs[i + 1] && secs[i + 1]!.d > x.d) parents.add(x.c); });
+const min = Math.min(...secs.map((x) => x.d));
+// 見出し＝下位の項目を持ち、文になっていない短い項目
+const isHead = (x: Section) => x.t.trim().length <= 32 && !/[。．]$/.test(x.t.trim()) && (parents.has(x.c) || x.d === min);
+const toc = secs.filter((x) => isHead(x) && x.d - min <= 2);
+const others = editions.filter((x) => x.school === e.school && x.has_text).map((x) => ({ x, hit: x.subjects.find((y) => y.name === s.name) }));
+---
+<Base title={`${s.name}｜${e.name}`} description={`${e.name}「${s.name}」の本文。${secs.length}項目に固定リンクがあります。`}>
+  <p class="muted"><a href={href(`/document/${e.id}/`)}>{e.name}</a></p>
+  <h1>{s.name}</h1>
+  {others.length > 1 && <nav class="switch" aria-label="版の切り替え">{others.map(({ x, hit }) => hit ? <a class="chip" href={href(`/document/${x.id}/${hit.slug}/`)} aria-current={x.id === e.id ? "page" : undefined}>{editionLabel(x)}</a> : null)}
+    <a href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>並べて比べる</a></nav>}
+  <div class="reader">
+    <div class="toc">
+      {toc.length > 1 && <details open><summary>目次</summary><ol>{toc.map((x) => <li><a class={`l${x.d - min}`} href={`#c${x.c}`}>{x.t.trim()}</a></li>)}</ol></details>}
+      <details><summary>ほかの教科等</summary><ol>{e.subjects.map((y) => <li><a href={href(`/document/${e.id}/${y.slug}/`)} aria-current={y.slug === s.slug ? "page" : undefined}>{y.name}</a></li>)}</ol></details>
+    </div>
+    <article id="reader" data-edition={e.id} data-slug={s.slug} data-name={`${e.name} ${s.name}`} data-date={jdate(e.date)} data-compare={href("/compare/")}>
+      {secs.map((x) => <div class:list={["sec", isHead(x) && `h h${x.d - min}`]} id={`c${x.c}`} style={x.d > min ? `--d:${Math.min(x.d - min, 6)}` : undefined} data-k={x.k?.join(" ")} data-u={x.u}><p class="body">{x.t.trim()}</p><button class="pick" type="button" aria-expanded="false" aria-label="この項目の引用・比較・関連">⋯</button></div>)}
+    </article>
+  </div>
+  <div id="tools" hidden>
+    <span class="muted">コード <span id="t-code"></span></span>
+    <a class="btn" id="t-compare" href="#">新旧を比べる</a>
+    <button class="btn" id="t-cite" type="button">出典つきでコピー</button>
+    <button class="btn" id="t-link" type="button">リンクをコピー</button>
+    <span id="t-commentary"></span>
+    <button class="btn" id="t-units" type="button">教科書の単元</button>
+  </div>
+  <p class="switch">{prev && <a class="btn" href={href(`/document/${e.id}/${prev.slug}/`)}>← {prev.name}</a>}{next && <a class="btn" href={href(`/document/${e.id}/${next.slug}/`)}>{next.name} →</a>}</p>
+</Base>
+<script>import "../../../scripts/reader.ts";</script>

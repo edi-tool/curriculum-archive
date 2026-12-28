@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/data.ts";
+---
+<Base title="新旧比較" description="学習指導要領の改訂前後を、項目ごとに左右に並べて比べます。">
+  <h1>新旧比較</h1>
+  <div class="controls">
+    <label>学校種<select id="school"></select></label>
+    <label>比べる版<select id="pair"></select></label>
+    <label>教科等<select id="subject"></select></label>
+    <label class="check"><input type="checkbox" id="changed" checked />同文を省く</label>
+  </div>
+  <div id="counts"></div>
+  <p class="muted">「変更」は、文字の並びが似た項目を機械的に対応づけた候補です。項目の統合・分割や移動は、正しく対応しないことがあります。本文は2008年改訂以降だけを比べられます。それより前の版は<a href={href("/timeline/")}>年代の一覧</a>から原典を確認してください。</p>
+  <p id="status" role="status"></p>
+  <div class="cols"><span></span><span id="h-old"></span><span id="h-new"></span></div>
+  <div id="rows"></div>
+  <noscript><p class="note">比較にはJavaScriptが必要です。</p></noscript>
+</Base>
+<script>import "../../scripts/compare.ts";</script>

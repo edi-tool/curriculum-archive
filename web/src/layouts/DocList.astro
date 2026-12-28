@@ -1,0 +1,25 @@
+---
+import type { Doc } from "../lib/types.ts";
+import { editions, href, jdate } from "../lib/data.ts";
+interface Props { items: Doc[] }
+const { items } = Astro.props;
+const access: Record<string, string> = {
+  source_opened_web: "掲載ページを確認済み", catalog_target_observed_not_opened: "目録でリンクを確認（個別ページは未確認）", browser_index_opened: "目録ページを確認済み",
+  書誌のみ確認: "書誌のみ確認", "ネット閲覧可・画像権利未確認": "ネットで閲覧可（画像の権利は未確認）", 個人送信限定: "国会図書館の個人送信で閲覧", 館内限定: "国会図書館の館内で閲覧", lod_metadata: "学習指導要領LODの書誌情報",
+};
+const text = (d: Doc) => editions.find((e) => e.id === d.edition && e.has_text);
+---
+<ul class="doclist">{items.map((d) => { const e = text(d); return <li id={d.id}>
+  <a href={d.url} rel="noopener">{d.title} ↗</a>
+  <span class="muted">　{d.date ? jdate(d.date) : d.year_note && `${d.year_note}（目録上の年）`}　{d.schools.length === 5 ? "全校種" : d.schools.join("・")}</span>
+  {e && <a class="tag" href={href(`/document/${e.id}/`)}>本文を読む</a>}
+  <details><summary>出典と権利</summary><dl>
+    <dt>確認状況</dt><dd>{access[d.access] ?? d.access}（{d.checked_on}）</dd>
+    <dt>公開の扱い</dt><dd>{d.publication === "pending_review" ? "権利確認中のため、リンクだけを掲載" : "リンクだけを掲載"}</dd>
+    <dt>権利の根拠</dt><dd>{d.rights_basis}{d.terms_url && <>　<a href={d.terms_url}>利用条件</a></>}</dd>
+    {d.gazette && <><dt>官報</dt><dd>{d.gazette}</dd></>}
+    {d.ndl && <><dt>書誌</dt><dd><a href={d.ndl}>国立国会図書館の書誌</a></dd></>}
+    {d.missing && <><dt>備考</dt><dd>{d.missing}</dd></>}
+    <dt>資料ID</dt><dd>{d.id}{d.erid_id && `／${d.erid_id}`}{d.found_at && <>　<a href={d.found_at}>掲載元</a></>}</dd>
+  </dl></details>
+</li>; })}</ul>

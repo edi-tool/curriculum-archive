@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+import DocList from "../../layouts/DocList.astro";
+import { docs, editionLabel, editions, href, meta } from "../../lib/data.ts";
+const cross = docs.filter((d) => d.group === null);
+---
+<Base title="年代から" description="1947年の試案から次期改訂の答申まで、学習指導要領と関連資料を改訂の時期ごとに一覧します。">
+  <h1>年代からたどる</h1>
+  <p class="lead">試案の時期、告示になってからの各改訂、次期改訂の順に並べています。年は、告示日が分かる資料では告示日、それ以外は目録に書かれた年です。</p>
+  <div class="eras">{meta.groups.map((g) => {
+    const ds = docs.filter((d) => d.group === g.id), es = editions.filter((e) => e.group === g.id && e.has_text);
+    return <section class="era-row"><h2><a href={href(`/archive/${g.id}/`)}>{g.label}</a></h2><div><p>{g.note}</p>
+      <p class="muted">{[...meta.categories, "索引・調査資料"].map((c) => [c, ds.filter((d) => d.category === c).length] as const).filter(([, n]) => n).map(([c, n]) => `${c} ${n}件`).join("　")}</p>
+      {es.length > 0 && <ul class="subjects">{es.map((e) => <li><a class="chip" href={href(`/document/${e.id}/`)}>{e.school} {editionLabel(e)}</a></li>)}</ul>}</div></section>;
+  })}</div>
+  <h2>年代を通して調べる資料</h2>
+  <DocList items={cross} />
+</Base>
