@@ -4,9 +4,10 @@ import { $, highlight } from "./util.ts";
 const root = $("#kaisetsu"), ts = terms(new URLSearchParams(location.search).get("q") ?? "");
 if (ts.length) for (const p of root.querySelectorAll<HTMLElement>("p[id]")) highlight(p, ts);
 const jump = () => {
-  root.querySelector(".on")?.classList.remove("on");
+  document.querySelector("#kaisetsu .on, h1.on")?.classList.remove("on");
   const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (t && root.contains(t)) { t.classList.add("on"); t.scrollIntoView({ block: "center" }); }
+  const to = t && (t.closest<HTMLElement>("h1") ?? (root.contains(t) ? t : null));
+  if (to) { to.classList.add("on"); to.scrollIntoView({ block: "center" }); }
 };
 addEventListener("hashchange", jump);
 jump();

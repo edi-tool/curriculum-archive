@@ -133,7 +133,7 @@ h1, h2, .hero p, .lead { word-break: auto-phrase; }
 .kaisetsu p { margin: 0 0 .7rem; } .kaisetsu > p:not(.kh):not(.omit) { text-indent: 1em; }
 .kaisetsu blockquote { margin: 1rem 0; padding: .9rem 1.2rem .4rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--bg); }
 .kaisetsu .kh { font-weight: 700; margin: 1.5rem 0 .5rem; line-height: 1.6; } .kh4 { font-size: 1.25rem; } .kh5 { font-size: 1.1rem; }
-.kaisetsu .on { background: var(--mark); }
+.kaisetsu .on, h1.on { background: var(--mark); }
 .pageno { display: block; width: fit-content; margin: 0 0 .3rem auto; font-size: .75rem; color: var(--sub); text-decoration: none; padding: .25rem .4rem; } .pageno:hover { text-decoration: underline; }
 .omit { font-size: .88rem; padding: .5rem .9rem; border: 1px dashed #9fb0b5; border-radius: 6px; } .src { font-size: .78rem; margin-left: .6em; white-space: nowrap; }
 .contents h2 { font-size: 1.05rem; margin: 1.5rem 0 .3rem; } .contents ol { list-style: none; margin: 0; padding: 0 0 0 1rem; } .contents li a { display: block; padding: .3rem 0 .3rem calc(var(--d, 0) * 1.4rem); }
