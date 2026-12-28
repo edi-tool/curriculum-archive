@@ -1,26 +1,53 @@
 ---
 import Base from "../layouts/Base.astro";
-import { docs, editions, href, meta } from "../lib/data.ts";
-const latest = ["kindergarten-2017-2017", "elementary-2017-2017", "lower-secondary-2017-2017", "upper-secondary-2018-2018", "snes-kindergarten-2017-2017", "snes-elementary-lower-2017-2017", "snes-upper-2019-2019"].map((id) => editions.find((e) => e.id === id)!);
-const ex = ["分数", "見方・考え方", "割合 5年", "主体的・対話的で深い学び", "プログラミング"];
+import Subjects from "../layouts/Subjects.astro";
+import { editions, href, meta, pairs, read } from "../lib/data.ts";
+import type { Next } from "../lib/types.ts";
+import { NOW, SCHOOLS, subjectLabel } from "../lib/labels.ts";
+const now = SCHOOLS.map(([k, name]) => ({ k, name, es: editions.filter((e) => e.group === NOW && e.school_short === k && e.has_text) }));
+const next = read<Next>("next.json");
+const ex = ["分数", "かけ算", "敬語", "プログラミング", "防災", "いじめ", "運動会"];
+const n = { 小: 6, 中: 3 } as Record<string, number>;
+const pair = pairs.find((p) => p.id === "elementary-2008-2008__elementary-2017-2017")!;
+const picks = ["国語", "算数", "理科", "社会"].map((s) => pair.subjects.find((x) => x.name === s)!);
 ---
 <Base>
-  <h1>学習指導要領を、改訂をまたいで調べる</h1>
-  <form class="search" action={href("/search/")} role="search">
-    <input type="search" name="q" aria-label="調べたい言葉、または学習指導要領コード" placeholder="例：分数、道徳、16桁のコード" autocomplete="off" />
-    <button class="btn primary">検索</button>
-  </form>
-  <ul class="examples">{ex.map((q) => <li><a href={href(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a></li>)}</ul>
+  <section class="hero">
+    <h1>学習指導要領を、ふだんの言葉で探す</h1>
+    <p>学校で何を、どの学年で教えることになっているか。国が定めた文章を、1989年の版からいまの版まで読めます。</p>
+    <form class="search" action={href("/search/")} role="search">
+      <input type="search" name="q" aria-label="調べたい言葉" placeholder="例：かけ算" autocomplete="off" />
+      <button class="btn primary">探す</button>
+    </form>
+    <ul class="examples" aria-label="検索の例">{ex.map((q) => <li><a class="pill" href={href(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a></li>)}</ul>
+  </section>
 
-  <h2>現行の学習指導要領を読む</h2>
-  <ul class="subjects">{latest.map((e) => <li><a class="btn" href={href(`/document/${e.id}/`)}>{e.school}</a></li>)}</ul>
-  <p><a href={href("/compare/")}>2008年版と2017年版を並べて比べる</a></p>
+  <section id="picker">
+    <h2>学校と教科から読む</h2>
+    <div class="tabs" role="group" aria-label="学校">{now.map(({ k, name }) => <button type="button" class="tab" data-school={k} aria-pressed="false">{name}</button>)}</div>
+    {now.map(({ k, name, es }) => <div class="panel" data-panel={k}>
+      <h3 class="panel-name">{name}</h3>
+      {n[k] && <div class="grades" role="group" aria-label="学年"><span>学年</span><button type="button" class="chip" data-grade="" aria-pressed="true">全学年</button>{Array.from({ length: n[k]! }, (_, i) => <button type="button" class="chip" data-grade={i + 1} aria-pressed="false">{i + 1}年</button>)}</div>}
+      {k === "特支" ? <ul class="tiles wide">{es.map((e) => <li><a class="tile" href={href(`/document/${e.id}/`)}><span>{e.school.replace("特別支援学校 ", "")}</span></a></li>)}</ul> : es.map((e) => <Subjects e={e} grades={!!n[k]} />)}
+    </div>)}
+  </section>
 
-  <h2>年代からたどる</h2>
-  <p class="lead">1947年の試案から次期改訂の答申まで、{docs.length}件の資料の所在を記録しています。本文をこのサイトで読めるのは2008年改訂以降です。それより前は、原典や所蔵先へのリンクと官報の情報を載せています。</p>
-  <div class="eras">{meta.groups.map((g) => {
-    const n = docs.filter((d) => d.group === g.id).length;
-    const text = editions.some((e) => e.group === g.id && e.has_text);
-    return <div class="era-row"><h3><a href={href(`/archive/${g.id}/`)}>{g.label}</a></h3><p>{g.note}<span class="muted">　資料{n}件{text && "・本文あり"}</span></p></div>;
-  })}</div>
+  <section class="duo">
+    <div class="card"><h2>改訂で何が変わった？</h2>
+      <p>前の版と並べて、変わった言葉に色をつけて見られます。</p>
+      <ul class="examples">{picks.map((s) => <li><a class="pill" href={href(`/compare/?pair=${pair.id}&subject=${s.slug}`)}>小学校 {subjectLabel(s.name)}</a></li>)}</ul>
+      <p><a class="btn" href={href("/compare/")}>学校や教科を選んでくらべる</a></p></div>
+    <div class="card"><h2>昔はどう書かれていた？</h2>
+      <p>1989年と1998年の改訂は、本文を読めます。1947年の最初の版から1970年代までは、原本がある場所へ案内します。</p>
+      <p><a class="btn" href={href("/timeline/")}>昔の学習指導要領を見る</a></p></div>
+    <div class="card"><h2>次はどう変わる？</h2>
+      <p>2026年12月24日に出た答申を、気になるテーマのページから開けます。</p>
+      <ul class="examples">{next.themes.slice(0, 5).map((t, i) => <li><a class="pill" href={href(`/next/#t${i + 1}`)}>{t.title}</a></li>)}</ul>
+      <p><a class="btn" href={href("/next/")}>テーマと教科から見る</a></p></div>
+  </section>
+
+  <section class="about"><h2>学習指導要領とは</h2>
+    <p class="lead">全国の学校で教育課程（カリキュラム）を組むときの基準として、国が定めている文章です。教科ごとの目標や内容が書かれ、およそ10年ごとに改訂されてきました。</p>
+    <p class="muted">本文は{meta.stats.editions_with_text}の版、のべ{meta.stats.sections!.toLocaleString()}項目を収めています。<a href={href("/coverage/")}>載っているもの・いないもの</a></p></section>
 </Base>
+<script>import "../scripts/picker.ts";</script>

@@ -40,3 +40,33 @@ function tidy(ops: Op[]): Op[] {
   flush();
   return out;
 }
+
+const IGNORED = /[\s　、，,。．.]/;
+/** 半角・全角のちがいを区別しない比較用の1文字。 */
+const fold = (c: string) => { const f = c.normalize("NFKC"); return [...f].length === 1 ? f : c; };
+
+/**
+ * 左右それぞれの表示用の差分。読点の種類（「、」と「，」）、空白、改行、全角・半角のちがいには色を付けない。
+ * 文字は原文のまま返すので、つなげると元の文に戻る。
+ */
+export function sides(a: string, b: string): [left: Op[], right: Op[]] {
+  const key = (t: string) => [...t].filter((c) => !IGNORED.test(c)).map(fold).join("");
+  const ops = diff(key(a), key(b));
+  const restore = (text: string, drop: Op[0]): Op[] => {
+    const chars = [...text], out: Op[] = [];
+    let at = 0;
+    const rest = () => { let s = ""; while (at < chars.length && IGNORED.test(chars[at]!)) s += chars[at++]; return s; };
+    const lead = rest();
+    if (lead) out.push(["=", lead]);
+    for (const [k, t] of ops) {
+      if (k === drop) continue;
+      let s = "";
+      for (let n = [...t].length; n > 0; n--) { s += chars[at++]; if (n > 1) s += rest(); }
+      out.push([k, s]);
+      const tail = rest();
+      if (tail) out.push(["=", tail]);
+    }
+    return out;
+  };
+  return [restore(a, "+"), restore(b, "-")];
+}

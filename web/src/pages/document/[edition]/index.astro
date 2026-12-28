@@ -1,23 +1,27 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import Subjects from "../../../layouts/Subjects.astro";
 import { editionLabel, editions, href, jdate, pairs } from "../../../lib/data.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).map((e) => ({ params: { edition: e.id }, props: { e } }));
 const { e } = Astro.props;
 const others = editions.filter((x) => x.school === e.school && x.has_text);
 const cmp = pairs.filter((p) => p.from === e.id || p.to === e.id);
 ---
-<Base title={e.name} description={`${e.name}の本文を教科等ごとに読めます。全${e.sections}項目。`}>
-  <h1>{e.name}</h1>
-  {others.length > 1 && <nav class="switch" aria-label="版の切り替え">{others.map((x) => <a class="chip" href={href(`/document/${x.id}/`)} aria-current={x.id === e.id ? "page" : undefined}>{editionLabel(x)}</a>)}</nav>}
-  <h2>教科等を選ぶ</h2>
-  <ul class="subjects">{e.subjects.map((s) => <li><a class="btn" href={href(`/document/${e.id}/${s.slug}/`)}>{s.name}</a></li>)}</ul>
+<Base title={e.name} description={`${e.name}の本文を教科ごとに読めます。全${e.sections}項目。`}>
+  <p class="muted path"><a href={href("/")}>トップ</a></p>
+  <h1>{e.school}の{/幼稚/.test(e.school) ? "教育要領" : "学習指導要領"}　{editionLabel(e)}</h1>
+  {others.length > 1 && <nav class="switch" aria-label="年の切り替え"><span class="muted">年</span>{others.map((x) => <a class="chip" href={href(`/document/${x.id}/`)} aria-current={x.id === e.id ? "page" : undefined}>{editionLabel(x)}</a>)}</nav>}
+  {e.abridged && <p class="note">この版は、文部科学省が「図表・記号等を省略した概要版」として載せているものです。</p>}
+  <h2>教科を選ぶ</h2>
+  <Subjects e={e} />
   <h2>この版について</h2>
   <div class="table"><table><tbody>
+    <tr><th>正式な名前</th><td>{e.name}</td></tr>
     <tr><th>告示日</th><td>{jdate(e.date)}</td></tr>
     {e.start && <tr><th>施行日</th><td>{jdate(e.start)}</td></tr>}
     {e.gazette && <tr><th>官報</th><td>{e.gazette}</td></tr>}
     <tr><th>原典</th><td>{e.urls.map((u) => <><a href={u}>文部科学省の掲載ページ</a>　</>)}{e.ndl && <a href={e.ndl}>国立国会図書館の書誌</a>}</td></tr>
-    <tr><th>本文の出所</th><td>文部科学省「学習指導要領コードのコード表（全体版）」を基にした<a href={e.uri}>学習指導要領LOD</a>（CC BY 4.0）。項目の並びと文言はLODのままで、画面用に整えています。</td></tr>
+    <tr><th>本文の出所</th><td>{e.source ? <><a href={e.source}>文部科学省ウェブサイトの旧学習指導要領</a>を、項目ごとに区切って掲載しています。文字は変えていません。数式の画像は載せていません。</> : <>文部科学省「学習指導要領コードのコード表（全体版）」を基にした<a href={e.uri}>学習指導要領LOD</a>（CC BY 4.0）。項目の並びと文言はLODのままで、画面用に整えています。</>}</td></tr>
   </tbody></table></div>
-  {cmp.length > 0 && <><h2>ほかの版と比べる</h2><ul class="subjects">{cmp.map((p) => { const o = editions.find((x) => x.id === (p.from === e.id ? p.to : p.from))!; return <li><a class="btn" href={href(`/compare/?pair=${p.id}`)}>{editionLabel(o)}と比べる</a></li>; })}</ul></>}
+  {cmp.length > 0 && <><h2>ほかの年の版とくらべる</h2><ul class="subjects">{cmp.map((p) => { const o = editions.find((x) => x.id === (p.from === e.id ? p.to : p.from))!; return <li><a class="btn" href={href(`/compare/?pair=${p.id}`)}>{editionLabel(o)}とくらべる</a></li>; })}</ul></>}
 </Base>

@@ -1,11 +1,12 @@
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import jsonschema
 import pytest
 
-from pipeline import MANIFEST, SCHEMAS, align, catalog, fetch, lod
+from pipeline import MANIFEST, SCHEMAS, align, catalog, fetch, historical, lod, release
 from pipeline.audit import SENTINEL, audit
 from pipeline.normalize import normalize
 from pipeline.rights import Gate, RightsError
@@ -76,7 +77,84 @@ def test_manifest_matches_schema(name, schema):
 
 def test_every_lod_source_has_a_rights_decision_with_same_license():
     lic = {d["asset_id"]: d["license"] for d in load("rights-decisions.json")}
-    assert {s["id"]: s["license"] for s in load("lod-sources.json")} == lic
+    lod_assets = {s["id"]: s["license"] for s in load("lod-sources.json")}
+    assert lod_assets.items() <= lic.items()
+    assert set(lic) - set(lod_assets) == {e["asset"] for e in historical.editions()}   # 使われない承認を残さない
+
+
+# --- 旧版
+@pytest.fixture(scope="module")
+def old():
+    return {e["id"]: historical.load(e["id"]) for e in historical.editions()}
+
+
+def test_historical_ids_are_unique_and_never_look_like_codes(old):
+    for d in old.values():
+        ids = [s["c"] for sub in d["subjects"] for s in sub["sections"]]
+        assert len(ids) == len(set(ids))
+        assert not any(re.fullmatch(r"[0-9A-Za-z]{16}", c) for c in ids)
+        assert all(lod.slug_of(s["c"]) == sub["slug"] for sub in d["subjects"] for s in sub["sections"])
+
+
+def test_historical_text_has_no_markup_or_page_furniture(old):
+    for d in old.values():
+        assert d["source"].startswith("https://www.mext.go.jp/a_menu/shotou/")
+        for sub in d["subjects"]:
+            for s in sub["sections"]:
+                assert s["t"] and not re.search(r"<[a-z/]|&[a-z]+;|お問合せ先|ページの先頭に戻る|登録：", s["t"]), s
+
+
+def test_table_cells_keep_line_breaks(old):
+    """1つのセルに改行で並んだ値を、つなげて別の数にしない（2・2・4 を 224 にしない）。"""
+    assert historical.cell_text("国語表現Ⅰ" + historical._BR + "\n   国語表現Ⅱ") == "国語表現Ⅰ\n国語表現Ⅱ"
+    secs = next(s["sections"] for s in old["snes-upper-1999-1999"]["subjects"] if s["name"] == "総則")
+    row = next(r for s in secs if "tb" in s for r in s["tb"] if r[0]["x"] == "国語")
+    assert len(row[1]["x"].split("\n")) == len(row[2]["x"].split("\n")) == 6
+
+
+def test_abridged_editions_are_marked(old):
+    """原典に「図表・記号等を省略した概要版」とある版は、画面で断るための印を持つ。"""
+    assert {k for k, d in old.items() if d["abridged"]} == {k for k in old if "-1989-" in k} - {"kindergarten-1989-1989"}
+
+
+@pytest.mark.parametrize("eid,subject,grade,text", [
+    ("elementary-1998-1998", "算数", "1", "ウ　数の大小及び順序を考えることによって、数の系列を作ったり、数直線の上に表したりすること。"),
+    ("upper-secondary-1999-2003-12", "農業", None, "イ　環境保全"),
+])
+def test_historical_items_keep_text_and_grade(old, eid, subject, grade, text):
+    secs = next(s["sections"] for s in old[eid]["subjects"] if s["name"] == subject)
+    assert any(s["t"] == text or text in s["t"] for s in secs) and (grade is None or any(s["t"] == text and s.get("g") == grade for s in secs))
+
+
+def test_import_refuses_other_pages():
+    for key in ("cs/../../x", "https://erid.nier.go.jp/x", "new-cs/1384661"):
+        with pytest.raises(ValueError):
+            historical.page(key)
+
+
+def test_grade_heading():
+    assert historical.grade("〔第3学年及び第4学年〕") == "3・4"
+    assert historical.grade("第1学年") == "1" and historical.grade("第1学年の目標") == ""
+
+
+def test_version_pairs_cover_all_major_revisions():
+    e = lambda i, major=True: {"id": i, "major": major}
+    ids = {(a["id"], b["id"]) for a, b in release.version_pairs([e("a"), e("b"), e("b2", False), e("c")])}
+    assert ids == {("a", "b"), ("a", "c"), ("b", "c"), ("b", "b2"), ("b2", "c")}
+
+
+def test_next_revision_index_holds_headings_only():
+    """答申は見出し語とページ番号だけを持ち、本文を持たない。"""
+    d = load("next-revision.json")
+    items = [i for t in d["themes"] for i in t["items"]] + d["subjects"]
+    assert all(set(i) == {"word", "page"} and len(i["word"]) <= 20 and 1 <= i["page"] <= d["pages"] for i in items)
+    assert any(r["record_id"] == d["document"] and r["source_url"] == d["url"] for r in catalog.load_seed())
+
+
+def test_known_publications_only_fill_unsurveyed_cells():
+    items = catalog.known_publications()["items"]
+    assert all(i["group"] in {g[0] for g in catalog.GROUPS} and set(i["schools"]) <= set(catalog.SCHOOLS) for i in items)
+    assert "issued" in {c["state"] for c in catalog.coverage([], [], items)}
 
 
 def test_seed_is_complete_and_unique():

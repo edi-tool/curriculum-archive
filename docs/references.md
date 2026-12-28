@@ -18,6 +18,12 @@
 - [S×UKILAM LOD Easy アプリ](https://sukilam.ldas.jp/) — 確認。学校種・教科・時代などの入口から教材を探せる
 - 学習指導要領コードの推薦アプリの試作（nakamura196）[記事1](https://zenn.dev/nakamura196/articles/17d51d607bc8dc)・[記事2](https://zenn.dev/nakamura196/articles/a1b8210db0480c) — 記事1は [移転先](https://ldas.jp/ja/posts/prototype-of-a-course-of-study-code/) の案内だけを確認
 
+## 発行状況と調べ方
+
+- 国立教育政策研究所教育図書館「[学習指導要領、学習指導要領解説の変遷（発行状況）【昭和33年から平成30年まで】](https://crd.ndl.go.jp/reference/detail?page=man_view&id=2000025356)」2022年10月4日更新 — 確認。解説・指導書の書名と出版年の一覧。収録状況の「発行を確認」の根拠
+- 国立教育政策研究所教育図書館「[学習指導要領、学習指導要領解説・指導書の探し方](https://crd.ndl.go.jp/reference/detail?page=man_view&id=2000027611)」2023年1月6日更新 — 確認。オンラインと冊子の入手先
+- 復刻版: 『文部省学習指導要領』全21巻（日本図書センター、1980年）、『文部省学習指導書』全28巻（大空社、1991年）— 書誌のみ
+
 ## 論文・報告書
 
 - 榎本聡・大井将生・高久雅生・阿児雄之・有山裕美子・江草由佳「[学習指導要領のLinked Open Data化による学習への利活用に向けた検討](https://www.jstage.jst.go.jp/article/jsetstudy/2022/1/2022_JSET2022-1-C4/_pdf/-char/ja)」『日本教育工学会研究報告集』2022(1)、2022年

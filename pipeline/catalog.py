@@ -63,13 +63,14 @@ def load_seed() -> list[dict]:
 def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
     """(資料目録, 外部サービス一覧) を返す。版の情報はLODの既存の対応から引き継ぐ。"""
     by_ag = {a: e for e in editions for a in e["erid_ids"]}
+    by_url = {e["source"]: e for e in editions if e.get("source")}
     docs, services, matched = [], [], set()
     for r in load_seed():
         if r["type"] == "dataset_or_service":
             services.append({k: r[k] for k in ("record_id", "title", "source_url", "terms_url", "rights_basis", "priority")})
             continue
         ag = _AG.search(r["missing"])
-        ed = by_ag.get(ag.group()) if ag else None
+        ed = by_ag.get(ag.group()) if ag else by_url.get(r["source_url"])
         if ed:
             matched.add(ed["id"])
         year = int(ed["date"][:4]) if ed else last_year(r["year"])
@@ -90,23 +91,31 @@ def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
     for ed in editions:  # 台帳に無い版(一部改正など)はLODの書誌から補う
         if ed["id"] in matched:
             continue
+        mext = not ed["uri"]
         docs.append({
-            "id": "COS-" + ed["id"], "title": ed["name"], "year": int(ed["date"][:4]), "year_note": ed["date"][:4],
+            "id": ("MEXT-" if mext else "COS-") + ed["id"], "title": ed["name"], "year": int(ed["date"][:4]), "year_note": ed["date"][:4],
             "date": ed["date"], "group": group_of(int(ed["date"][:4])), "schools": [ed["school_short"]],
             "category": "指導要領", "type": "guideline", "format": "HTML",
-            "url": ed["urls"][0] if ed["urls"] else ed["uri"], "found_at": ed["uri"],
-            "access": "lod_metadata", "publication": "link_only",
-            "rights_basis": "学習指導要領LODの書誌情報（CC BY 4.0）", "terms_url": "https://creativecommons.org/licenses/by/4.0/",
+            "url": ed["urls"][0] if ed["urls"] else ed["uri"], "found_at": ed["uri"] or "https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm",
+            "access": "source_opened_web" if mext else "lod_metadata", "publication": "link_only",
+            "rights_basis": "告示（著作権法第13条）。掲載ページは文部科学省ウェブサイト利用規約" if mext else "学習指導要領LODの書誌情報（CC BY 4.0）",
+            "terms_url": "https://www.mext.go.jp/b_menu/1351168.htm" if mext else "https://creativecommons.org/licenses/by/4.0/",
             "missing": "", "checked_on": "2026-12-28", "erid_id": None, "edition": ed["id"],
-            "gazette": ed["gazette"], "ndl": ed["ndl"], "origin": "lod",
+            "gazette": ed["gazette"], "ndl": ed["ndl"], "origin": "mext" if mext else "lod",
         })
     docs.sort(key=lambda d: (d["year"] or 0, d["date"] or "", d["id"]))
     return docs, services
 
 
-def coverage(docs: list[dict], editions: list[dict]) -> list[dict]:
+def known_publications() -> dict:
+    """発行された事実は分かるが、閲覧できる場所をまだ調べていない資料。"""
+    return json.loads((MANIFEST / "known-publications.json").read_text("utf-8"))
+
+
+def coverage(docs: list[dict], editions: list[dict], known: list[dict] = ()) -> list[dict]:
     """年代×学校種×資料種の所在。0件は「欠落」ではなく「未調査」とする。"""
     with_text = {(e["group"], e["school_short"]) for e in editions if e["has_text"]}
+    issued = {(k["group"], s, k["category"]): k["note"] for k in known for s in k["schools"]}
     cells = []
     for g in GROUPS:
         for s in SCHOOLS:
@@ -118,7 +127,9 @@ def coverage(docs: list[dict], editions: list[dict]) -> list[dict]:
                     state = "located"
                 elif g[0] == "2026" and c != "答申":
                     state = "not_yet_published"
+                elif (g[0], s, c) in issued:
+                    state = "issued"
                 else:
                     state = "unsurveyed"
-                cells.append({"group": g[0], "school": s, "category": c, "count": len(hits), "state": state})
+                cells.append({"group": g[0], "school": s, "category": c, "count": len(hits), "state": state} | ({"note": issued[g[0], s, c]} if state == "issued" else {}))
     return cells

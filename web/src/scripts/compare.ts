@@ -1,10 +1,11 @@
-import { diff } from "../lib/diff.ts";
+import { sides } from "../lib/diff.ts";
 import type { Edition, Pair, Section } from "../lib/types.ts";
+import { subjectLabel } from "../lib/labels.ts";
 import { $, base, el, getJSON } from "./util.ts";
 
 type Kind = "same" | "similar" | "added" | "removed";
 type RowT = [number | null, number | null, Kind, number];
-const LABEL: Record<Kind, string> = { same: "同文", similar: "変更", added: "新版のみ", removed: "旧版のみ" };
+const LABEL: Record<Kind, string> = { same: "同じ", similar: "変わった", added: "新しい版だけ", removed: "前の版だけ" };
 const school = $<HTMLSelectElement>("#school"), pairSel = $<HTMLSelectElement>("#pair"), subject = $<HTMLSelectElement>("#subject"), out = $("#rows"), status = $("#status");
 const onlyChanged = $<HTMLInputElement>("#changed");
 const pairs = await getJSON<Pair[]>("compare/index.json");
@@ -19,27 +20,33 @@ function fillPairs(want?: string) {
   const ps = pairs.filter((p) => p.school === school.value);
   // 全面改訂どうしの比較を先頭に置く
   const major = (p: Pair) => (y(p.from).includes("一部") || y(p.to).includes("一部") ? 1 : 0);
-  ps.sort((a, b) => major(a) - major(b));
+  const at = (id: string) => Date.parse(eds.get(id)!.date), gap = (p: Pair) => at(p.to) - at(p.from);
+  // 続けて行われた改訂を新しい順に、その後に離れた改訂どうしを置く
+  const near = (p: Pair) => (gap(p) > 13 * 365 * 864e5 ? 1 : 0);
+  ps.sort((a, b) => major(a) - major(b) || near(a) - near(b) || at(b.to) - at(a.to) || gap(a) - gap(b));
   pairSel.replaceChildren(...ps.map((p) => option(p.id, `${y(p.from)} → ${y(p.to)}`)));
   if (want && ps.some((p) => p.id === want)) pairSel.value = want;
 }
+let subjects: Pair["subjects"] = [];
 function fillSubjects(want?: string) {
-  const ss = pair().subjects;
-  subject.replaceChildren(...ss.map((s) => option(s.slug, s.name + (!s.left ? "（新設）" : !s.right ? "（旧版のみ）" : ""))));
+  const ss = subjects = pair().subjects;
+  subject.replaceChildren(...ss.map((s) => option(s.slug, subjectLabel(s.name) + (!s.left ? "（新しい版だけ）" : !s.right ? "（前の版だけ）" : ""))));
   const hit = want && ss.find((s) => s.name === want || s.old_name === want || s.slug === want || s.left === want || s.right === want);
   // 指定がなければ、文言の変更が最も多い教科を見せる
   const first = [...ss].sort((a, b) => b.n.similar - a.n.similar)[0];
   subject.value = (hit || first || ss[0]!).slug;
 }
-const slugOf = (code: string) => [...code.slice(0, 3)].map((c) => (/[a-z]/.test(c) ? "x" + c : c.toLowerCase())).join("");
+const slugOf = (code: string) => code.includes("-") ? code.slice(0, code.lastIndexOf("-")) : [...code.slice(0, 3)].map((c) => (/[a-z]/.test(c) ? "x" + c : c.toLowerCase())).join("");
 
+const span = (p: Pair) => Date.parse(eds.get(p.to)!.date) - Date.parse(eds.get(p.from)!.date);
 function start() {
   school.replaceChildren(...[...new Set(pairs.map((p) => p.school))].map((s) => option(s, s)));
   const code = focusCode, ed = params.get("ed");
   let p = pairs.find((x) => x.id === params.get("pair"));
   if (!p && code) {
     const slug = slugOf(code);
-    const cands = pairs.filter((x) => x.subjects.some((s) => s.left === slug || s.right === slug) && (!ed || x.from === ed || x.to === ed));
+    const cands = pairs.filter((x) => x.subjects.some((s) => s.left === slug || s.right === slug) && (!ed || x.from === ed || x.to === ed))
+      .sort((a, b) => span(a) - span(b));
     p = cands.find((x) => !y(x.from).includes("一部") && !y(x.to).includes("一部")) ?? cands[0];
   }
   school.value = (p ?? pairs.find((x) => x.school === "小学校")!).school;
@@ -48,11 +55,11 @@ function start() {
   draw();
 }
 
-function cell(s: Section | undefined, ed: string, slug: string | null, side: "旧" | "新", body: (Node | string)[]) {
-  if (!s) return el("div", { class: "cell none" }, el("span", { class: "side" }, side), side === "旧" ? "旧版に対応する記述なし" : "新版に対応する記述なし");
+function cell(s: Section | undefined, ed: string, slug: string | null, side: "前" | "新", body: (Node | string)[]) {
+  if (!s) return el("div", { class: "cell none" }, el("span", { class: "side" }, side), side === "前" ? "前の版には、似た文が見つかりません" : "新しい版には、似た文が見つかりません");
   const depthPath = (s.p ?? "").split(" / ").slice(0, -1).join(" › ");
   return el("div", { class: "cell" }, el("span", { class: "side" }, side),
-    el("a", { class: "crumbs", href: `${base}/document/${ed}/${slug}/#c${s.c}`, title: "この版の本文で開く" }, [depthPath, s.g && `第${s.g}学年`].filter(Boolean).join("　") || "本文で開く"),
+    el("a", { class: "crumbs", href: `${base}/document/${ed}/${slug}/#c${s.c}`, title: "この版の本文で開く" }, [depthPath, s.g && `${s.g}年`].filter(Boolean).join("　") || "本文で開く"),
     el("p", {}, ...body));
 }
 
@@ -68,12 +75,12 @@ async function draw() {
     s.right ? getJSON<typeof empty>(`text/${p.to}/${s.right}.json`) : empty,
     getJSON<{ rows: RowT[] }>(`compare/${p.id}/${s.slug}.json`)]);
   if (my !== token) return;
-  $("#h-old").textContent = `旧　${eds.get(p.from)!.name}`;
-  $("#h-new").textContent = `新　${eds.get(p.to)!.name}`;
+  $("#h-old").textContent = `前の版　${eds.get(p.from)!.name}`;
+  $("#h-new").textContent = `新しい版　${eds.get(p.to)!.name}`;
   $("#counts").replaceChildren(...(Object.keys(LABEL) as Kind[]).map((k) => el("span", { class: `tag ${k}` }, `${LABEL[k]} ${s.n[k]}`)));
   const frag = document.createDocumentFragment();
   let skipped = 0, target: HTMLElement | null = null;
-  const flush = () => { if (skipped) frag.append(el("p", { class: "skip" }, `同文 ${skipped}件を省略`)); skipped = 0; };
+  const flush = () => { if (skipped) frag.append(el("p", { class: "skip" }, `同じ文 ${skipped}件を省いています`)); skipped = 0; };
   for (const [i, j, kind, score] of C.rows) {
     const a = i === null ? undefined : L.sections[i], b = j === null ? undefined : R.sections[j];
     const focus = !!focusCode && (a?.c === focusCode || b?.c === focusCode);
@@ -81,22 +88,22 @@ async function draw() {
     flush();
     let lt: (Node | string)[] = [a?.t.trim() ?? ""], rt: (Node | string)[] = [b?.t.trim() ?? ""];
     if (kind === "similar") {
-      const ops = diff(a!.t.trim(), b!.t.trim());
-      lt = ops.filter((o) => o[0] !== "+").map((o) => (o[0] === "-" ? el("del", {}, o[1]) : o[1]));
-      rt = ops.filter((o) => o[0] !== "-").map((o) => (o[0] === "+" ? el("ins", {}, o[1]) : o[1]));
+      const [lo, ro] = sides(a!.t.trim(), b!.t.trim());
+      lt = lo.map((o) => (o[0] === "-" ? el("del", {}, o[1]) : o[1]));
+      rt = ro.map((o) => (o[0] === "+" ? el("ins", {}, o[1]) : o[1]));
     }
     const row = el("section", { class: `row ${kind}${focus ? " focus" : ""}` },
-      el("div", { class: "row-kind" }, el("span", { class: `tag ${kind}` }, LABEL[kind]), kind === "similar" && el("span", { class: "score" }, `類似度 ${Math.round(score * 100)}%`)),
-      cell(a, p.from, s.left, "旧", lt), cell(b, p.to, s.right, "新", rt));
+      el("div", { class: "row-kind" }, el("span", { class: `tag ${kind}` }, LABEL[kind]), kind === "similar" && el("span", { class: "score" }, `似ている度合い ${Math.round(score * 100)}%`)),
+      cell(a, p.from, s.left, "前", lt), cell(b, p.to, s.right, "新", rt));
     if (focus) target = row;
     frag.append(row);
   }
   flush();
   out.replaceChildren(frag);
-  status.textContent = focusCode && !target ? "指定の項目はこの組み合わせに見つかりませんでした。" : "";
+  status.textContent = focusCode && !target ? "選んだ項目は、この組み合わせにはありませんでした。" : "";
   target?.scrollIntoView({ block: "center" });
 }
-const change = (f: () => void) => () => { const name = subject.selectedOptions[0]?.textContent?.replace(/（(新設|旧版のみ)）$/, ""); focusCode = ""; f(); fillSubjects(name); draw(); };
+const change = (f: () => void) => () => { const name = subjects.find((s) => s.slug === subject.value)?.name; focusCode = ""; f(); fillSubjects(name); draw(); };
 school.onchange = change(() => fillPairs());
 pairSel.onchange = change(() => {});
 subject.onchange = () => { focusCode = ""; draw(); };

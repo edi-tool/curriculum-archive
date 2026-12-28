@@ -2,7 +2,7 @@ name: Deploy
 on:
   push:
     branches: [main]
-    paths: [manifest/**, pipeline/**, web/**, pyproject.toml, uv.lock, .github/workflows/deploy.yml]
+    paths: [manifest/**, data/**, pipeline/**, web/**, pyproject.toml, uv.lock, .github/workflows/deploy.yml]
   workflow_dispatch:
 permissions:
   contents: read

@@ -2,26 +2,28 @@
 import Base from "../../layouts/Base.astro";
 import { href } from "../../lib/data.ts";
 ---
-<Base title="検索" description="2008年改訂以降の学習指導要領の本文と、1947年以降の資料目録を横断して検索します。">
-  <h1>検索</h1>
+<Base title="言葉で探す" description="調べたい言葉を入れるだけで、1989年からいままでの学習指導要領の本文を探せます。">
+  <h1>言葉で探す</h1>
   <form class="search" id="search-form" role="search">
-    <input type="search" id="q" name="q" aria-label="調べたい言葉、または学習指導要領コード" placeholder="例：分数、道徳、16桁のコード" autocomplete="off" autofocus />
+    <input type="search" id="q" name="q" aria-label="調べたい言葉" placeholder="例：かけ算" autocomplete="off" autofocus />
   </form>
   <div id="intro">
-    <p class="muted">入力するとすぐに結果が出ます。空白で区切ると、すべての語を含む項目に絞ります。「算数 分数」「割合 5年」のように教科や学年も書けます。</p>
-    <ul class="examples">{["分数", "見方・考え方", "割合 5年", "道徳 いじめ", "8250"].map((q) => <li><a href={href(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a></li>)}</ul>
+    <p>入力するとすぐに結果が出ます。「算数 分数」「割合 5年」のように、教科や学年を空白で区切って足せます。</p>
+    <ul class="examples">{["かけ算", "敬語", "割合 5年", "道徳 いじめ", "パソコン", "見方・考え方"].map((q) => <li><a class="pill" href={href(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a></li>)}</ul>
   </div>
+  <p id="also" class="also" hidden></p>
+  <p id="next" class="also" hidden></p>
   <div id="found" hidden>
     <div class="filters">
-      <div class="filter"><span>探す対象</span><div class="chips"><button type="button" class="chip" data-kind="text">本文<span class="n"></span></button><button type="button" class="chip" data-kind="docs">資料の目録（1947年〜）<span class="n"></span></button></div></div>
-      <div class="filter" hidden><span>学校種</span><div class="chips" id="f-school"></div></div>
-      <div class="filter" hidden><span>版</span><div class="chips" id="f-ed"></div></div>
-      <div class="filter" hidden><span>教科等</span><div class="chips" id="f-subject"></div></div>
+      <div class="filter" hidden><span>時期</span><div class="chips" id="f-era"></div></div>
+      <div class="filter" hidden><span>学校</span><div class="chips" id="f-school"></div></div>
+      <div class="filter" hidden><span>教科</span><div class="chips" id="f-subject"></div></div>
+      <div class="filter"><span>探すもの</span><div class="chips"><button type="button" class="chip" data-kind="text">学習指導要領の本文<span class="n"></span></button><button type="button" class="chip" data-kind="docs">資料の題名（1947年〜）<span class="n"></span></button></div></div>
     </div>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
   <ol class="hits" id="results"></ol>
-  <p><button class="btn" id="more" type="button" hidden>さらに表示</button></p>
-  <noscript><p class="note">検索にはJavaScriptが必要です。<a href={href("/timeline/")}>年代の一覧</a>からは、JavaScriptなしで本文を読めます。</p></noscript>
+  <p><button class="btn" id="more" type="button" hidden>もっと見る</button></p>
+  <noscript><p class="note">検索にはJavaScriptが必要です。<a href={href("/")}>学校と教科</a>からは、JavaScriptなしで本文を読めます。</p></noscript>
 </Base>
 <script>import "../../scripts/search.ts";</script>
