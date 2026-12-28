@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { diff, sides } from "../src/lib/diff.ts";
-import { expand, matchRows, toRows, type CourseFile } from "../src/lib/match.ts";
+import { expand, matchParas, matchRows, toParas, toRows, type CourseFile } from "../src/lib/match.ts";
 import { normalize, ranges } from "../src/lib/normalize.ts";
 import { tableText } from "../src/lib/table.ts";
 import { everydayWords } from "../src/lib/words.ts";
-import type { Meta } from "../src/lib/types.ts";
+import type { Block, Commentary, Meta } from "../src/lib/types.ts";
 
 const json = <T>(p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as T;
 
@@ -70,4 +70,21 @@ test(`検索の固定テスト ${golden.length}件`, () => {
   // 旧版も見つかる
   assert.ok(matchRows(rows, "算数的活動").some((r) => r.era === "1998") && matchRows(rows, "格技").every((r) => r.era !== "2017"));
   assert.ok((performance.now() - t) / (golden.length + everydayWords.length) < 100, "1回の検索が100msを超える");
+});
+test("解説の検索は、見出しと教科名でも絞れる", () => {
+  const book = { id: "sho-04", school: "小学校", name: "算数編", sections: [{ n: 1, h: ["第3章　各学年", "第1節　第１学年"] }] };
+  const paras = toParas(book, [{ b: [[1, "h", 4, "2　内容"], [1, "t", 0, "加法の意味を理解する。"], [2, "x", 0, ""], [2, "q", 0, "ア　乗法"]] }]);
+  assert.equal(paras.length, 3);
+  assert.deepEqual(matchParas(paras, "算数 足し算").map((p) => p.at), [1]);
+  assert.deepEqual(matchParas(paras, "かけ算").map((p) => p.at), [3]);
+  assert.deepEqual(matchParas(paras, "国語 加法"), []);
+  assert.equal(paras[1]!.heads, "第3章　各学年 › 第1節　第１学年 › 2　内容");
+});
+test("解説の節・段落の番号は、目次とデータで一致する", () => {
+  const books = json<Commentary[]>("../public/data/commentary/index.json");
+  assert.equal(books.length, 47);
+  for (const b of books) {
+    const secs = json<{ sections: { n: number; b: Block[] }[] }>(`../public/data/commentary/${b.id}.json`).sections;
+    assert.deepEqual(secs.map((s) => s.n), b.sections.map((s) => s.n));
+  }
 });

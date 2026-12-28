@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .rights import Gate
 
-TEXT_DIRS = ("text", "search", "compare", "textbooks")
+TEXT_DIRS = ("text", "search", "compare", "textbooks", "commentary")
 FORBIDDEN_SUFFIXES = {".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".jp2", ".zip", ".gz", ".ttl", ".sqlite", ".db"}
 SENTINEL = "RESTRICTED-SENTINEL-DO-NOT-PUBLISH"
 _SECRET = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY")

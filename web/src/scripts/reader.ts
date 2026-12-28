@@ -1,6 +1,6 @@
-import { ranges, terms } from "../lib/normalize.ts";
+import { terms } from "../lib/normalize.ts";
 import { tableText } from "../lib/table.ts";
-import { $, copy, el, getJSON } from "./util.ts";
+import { $, base, copy, el, getJSON, highlight } from "./util.ts";
 
 const root = $("#reader");
 const { edition, slug, name, date, source } = root.dataset as Record<string, string>;
@@ -19,7 +19,10 @@ function select(sec: HTMLElement, scroll = false) {
   panel.querySelector(".units")?.remove();
   $("#t-code").textContent = source ? "" : `学習指導要領コード ${code}`;
   $<HTMLAnchorElement>("#t-compare").href = `${root.dataset.compare}?code=${code}&ed=${edition}`;
-  $("#t-commentary").replaceChildren(...(sec.dataset.k?.split(" ") ?? []).map((u) => el("a", { href: u, rel: "noopener" }, `国の解説（PDF ${u.match(/page=(\d+)/)?.[1] ?? ""}ページ）↗`)));
+  // このサイトの解説の本文。照合できなかった項目だけ、LODが示すPDFのページへ案内する
+  const kc = sec.dataset.kc?.replace("#", "/#");
+  $("#t-commentary").replaceChildren(...(kc ? [el("a", { href: `${base}/commentary/${kc}`, class: "btn primary" }, "解説を読む")]
+    : (sec.dataset.k?.split(" ") ?? []).map((u) => el("a", { href: u, rel: "noopener" }, `国の解説（PDF ${u.match(/page=(\d+)/)?.[1] ?? ""}ページあたり）↗`))));
   const n = Number(sec.dataset.u ?? 0), b = $<HTMLButtonElement>("#t-units");
   b.hidden = !n;
   b.textContent = `教科書でのあつかい ${n}件`;
@@ -60,14 +63,7 @@ $("#t-units").onclick = async () => {
 
 // 検索から来たときの強調
 const ts = terms(new URLSearchParams(location.search).get("q") ?? "");
-if (ts.length) for (const b of root.querySelectorAll<HTMLElement>(".body")) {
-  const text = b.textContent!, rs = ranges(text, ts);
-  if (!rs.length) continue;
-  const parts: (Node | string)[] = [];
-  let at = 0;
-  for (const [x, y] of rs) { parts.push(text.slice(at, x), el("mark", {}, text.slice(x, y))); at = y; }
-  b.replaceChildren(...parts, text.slice(at));
-}
+if (ts.length) for (const b of root.querySelectorAll<HTMLElement>(".body")) highlight(b, ts);
 // 学年で絞る
 const bar = document.querySelector<HTMLElement>("#grades");
 function grade(g: string, save = true) {

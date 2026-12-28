@@ -6,7 +6,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from pipeline import MANIFEST, SCHEMAS, align, catalog, fetch, historical, lod, release
+from pipeline import MANIFEST, SCHEMAS, align, catalog, commentary, fetch, historical, lod, release
 from pipeline.audit import SENTINEL, audit
 from pipeline.normalize import normalize
 from pipeline.rights import Gate, RightsError
@@ -79,7 +79,7 @@ def test_every_lod_source_has_a_rights_decision_with_same_license():
     lic = {d["asset_id"]: d["license"] for d in load("rights-decisions.json")}
     lod_assets = {s["id"]: s["license"] for s in load("lod-sources.json")}
     assert lod_assets.items() <= lic.items()
-    assert set(lic) - set(lod_assets) == {e["asset"] for e in historical.editions()}   # 使われない承認を残さない
+    assert set(lic) - set(lod_assets) == {e["asset"] for e in historical.editions()} | {b["asset"] for b in commentary.books()}   # 使われない承認を残さない
 
 
 # --- 旧版
@@ -201,7 +201,8 @@ def test_groups_cover_every_year_once():
 
 def test_empty_cell_is_unsurveyed_not_missing():
     cells = catalog.coverage([], [])
-    assert {c["state"] for c in cells} == {"unsurveyed", "not_yet_published"}
+    assert {c["state"] for c in cells if c["state"] != "text"} == {"unsurveyed", "not_yet_published"}
+    assert {(c["group"], c["school"], c["category"]) for c in cells if c["state"] == "text"} == {("2017", s, "解説・指導書") for s in "小中高"}   # 解説の本文は台帳にある冊だけ
 
 
 # --- 取得
@@ -251,3 +252,62 @@ def test_align_empty_sides():
 
 def test_slug_does_not_collide_on_case_insensitive_filesystems():
     assert lod.slug_of("84B0") == "84b" and lod.slug_of("84b0") == "84xb"
+
+
+# --- 解説
+@pytest.fixture(scope="module")
+def books():
+    return {b["id"]: (b, commentary.load(b["id"])["sections"]) for b in commentary.books()}
+
+
+def test_commentary_manifest_matches_schema_and_files(books):
+    schema = json.loads((SCHEMAS / "commentary.schema.json").read_text("utf-8"))
+    for b, _ in books.values():
+        jsonschema.validate(b, schema)
+        assert b["first"] < b["last"]
+    assert {p.stem for p in commentary.DATA.glob("*.json")} == set(books)
+
+
+def test_commentary_stays_inside_the_body_pages(books):
+    """前付け・付録・参考資料・協力者名簿のページを含まない。"""
+    for b, secs in books.values():
+        pages = [x[0] for s in secs for x in s["b"]]
+        assert b["first"] <= min(pages) and max(pages) <= b["last"], b["id"]
+        assert pages == sorted(pages), b["id"]
+        text = "".join(x[3] for s in secs for x in s["b"])
+        assert "著作権所有" not in text and "【出典】" not in text and "作成協力者" not in text, b["id"]
+
+
+def test_commentary_blocks_are_well_formed(books):
+    for b, secs in books.values():
+        assert [s["n"] for s in secs] == list(range(1, len(secs) + 1))
+        for s in secs:
+            assert s["h"], (b["id"], s["n"])
+            for page, kind, level, text in s["b"]:
+                assert kind in commentary.KINDS and bool(text) == (kind != "x") and bool(level) == (kind == "h")
+                assert not re.search(r"[\x00-\x1f\ufffd\ue000-\uf8ff㆒㆓叅㆕⽛⽜]", text), (b["id"], page, text[:40])
+
+
+def test_commentary_links_by_text_not_by_page():
+    book = {"subjects": ["x"]}
+    secs = [{"n": 1, "h": ["第1学年"], "b": [[1, "q", 0, "ア　言葉には働きがあることに気付くこと。"]]},
+            {"n": 2, "h": ["第2学年"], "b": [[9, "t", 0, "説明"], [9, "q", 0, "ア　言葉には働きがあることに気付くこと。"]]}]
+    items = {"x": [{"c": "A", "t": "ア 言葉には，働きがあることに気付くこと。", "g": "2"}, {"c": "B", "t": "イ　解説にない文なので結ばないこと。"}, {"c": "C", "t": "２　内容"}]}
+    assert commentary.link(book, secs, items) == {"A": (2, 1)}
+
+
+def test_commentary_download_rejects_other_hosts():
+    with pytest.raises(ValueError):
+        commentary.download({"id": "x", "url": "https://erid.nier.go.jp/files/x.pdf", "sha256": ""})
+
+
+def test_unapproved_commentary_stops_the_build():
+    with pytest.raises(RightsError):
+        release.write_commentary(Gate([]), {})
+
+
+def test_stacked_fraction_goes_back_into_the_sentence():
+    row = lambda t, x0, y0: {"t": t, "x0": x0, "x1": x0 + 10 * len(t), "y0": y0, "y1": y0 + 10, "cx": [x0 + 10 * i for i in range(len(t))]}
+    rows = [row("長さは　ｍである。", 100, 50), row("1", 131, 44), row("2", 131, 56), row("3", 300, 90)]
+    out = commentary.fractions(rows)
+    assert [r["t"] for r in out] == ["長さは1/2　ｍである。", "3"]   # 組にならない数字は動かさない

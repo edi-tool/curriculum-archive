@@ -1,0 +1,48 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { commentary, commentaryText, href } from "../../../lib/data.ts";
+import type { Block } from "../../../lib/types.ts";
+export const getStaticPaths = () => commentary.flatMap((b) => { const secs = commentaryText(b.id); return b.sections.map((s, i) => ({ params: { book: b.id, n: String(s.n) }, props: { b, s, blocks: secs[i]!.b, prev: b.sections[i - 1], next: b.sections[i + 1] } })); });
+const { b, s, blocks, prev, next } = Astro.props;
+const title = s.h.at(-1) ?? b.name;
+const up = s.h.slice(0, -1);
+const full = /^[0-9０-９]+　(目標|内容|性格|内容の取扱い)$/.test(title) && up.length ? `${up.at(-1)}　${title}` : title;   // 「2　内容」だけでは何の内容か分からない
+const toc = blocks.map((x, i) => ({ x, i })).filter(({ x }) => x[1] === "h" && x[2] >= 4 && x[2] <= 6 && x[3] !== title);
+// 続けて並ぶ引用は1つの枠にまとめる
+const runs: { q: boolean; items: { x: Block; i: number; page: boolean }[] }[] = [];
+const heads: number[] = [];   // 題名と重なるので本文には出さない見出し。検索の飛び先は題名に置く
+let page = 0;
+blocks.forEach((x, i) => {
+  if (x[1] === "h" && x[2] >= 2 && x[2] <= 3 && s.h.includes(x[3])) { heads.push(i); return; }
+  const q = x[1] === "q";
+  if (!runs.length || !q || !runs.at(-1)!.q) runs.push({ q, items: [] });
+  runs.at(-1)!.items.push({ x, i, page: x[0] !== page });
+  page = x[0];
+});
+const pdf = (p: number) => `${b.url}#page=${p}`;
+---
+<Base title={`${full}｜${b.school} ${b.name} 解説`} description={`${b.school}学習指導要領解説 ${b.name}「${s.h.join(" ")}」の本文。`}>
+  <p class="muted path"><a href={href("/commentary/")}>解説</a> › <a href={href(`/commentary/${b.id}/`)}>{b.school} {b.name}</a>{up.map((h) => ` › ${h}`)}</p>
+  <h1>{heads.map((i) => <span id={`b${i}`}></span>)}{full}</h1>
+  {b.formula && <p class="note">分数や式は、抜けたり形が崩れたりしていることがあります。式を確かめるときは、ページ番号から文部科学省のPDFを開いてください。</p>}
+  <div class="reader">
+    <div class="toc">
+      {toc.length > 1 && <details open><summary>この節の目次</summary><ol>{toc.map(({ x, i }) => <li><a class={`l${Math.min(x[2] - 4, 2)}`} href={`#b${i}`}>{x[3]}</a></li>)}</ol></details>}
+      <details><summary>ほかの節</summary><ol>{b.sections.map((o) => <li><a href={href(`/commentary/${b.id}/${o.n}/`)} aria-current={o.n === s.n ? "page" : undefined}>{o.h.slice(-2).join(" › ")}</a></li>)}</ol></details>
+    </div>
+    <article id="kaisetsu" class="kaisetsu" data-name={`${b.school}学習指導要領解説 ${b.name}`} data-url={b.url}>
+      {runs.map((r) => {
+        const cells = r.items.map(({ x, i, page: turn }) => <>
+          {turn && <a class="pageno" id={`p${x[0]}`} href={pdf(x[0])} rel="noopener" title={`文部科学省のPDF ${x[0]}ページを開く`}>PDF {x[0]}ページ ↗</a>}
+          {x[1] === "x" ? <p class="omit" id={`b${i}`}><a href={pdf(x[0])} rel="noopener">図・表・式は、文部科学省のPDFで見る ↗</a></p>
+            : x[1] === "h" ? <p class={`kh kh${x[2]}`} role="heading" aria-level={Math.min(Math.max(x[2] - 2, 2), 6)} id={`b${i}`}>{x[3]}</p>
+            : <p id={`b${i}`}>{x[3]}{x[4] && <a class="src" href={href(`/document/${b.edition}/${x[4].replace("#", "/#c")}`)}>指導要領の本文へ</a>}</p>}
+        </>);
+        return r.q ? <blockquote>{cells}</blockquote> : cells;
+      })}
+    </article>
+  </div>
+  <p class="switch">{prev && <a class="btn" href={href(`/commentary/${b.id}/${prev.n}/`)}>← {prev.h.at(-1)}</a>}{next && <a class="btn" href={href(`/commentary/${b.id}/${next.n}/`)}>{next.h.at(-1)} →</a>}</p>
+  <p class="muted">枠の中は、解説が引いている学習指導要領の文です。出典：<a href={b.url}>文部科学省「{b.school}学習指導要領解説　{b.name}」（PDF）</a>を加工。図・写真・表は載せていません。</p>
+</Base>
+<script>import "../../../scripts/kaisetsu.ts";</script>

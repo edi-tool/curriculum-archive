@@ -1,0 +1,782 @@
+{
+ "note": "2017・2018年改訂の学習指導要領解説。first・lastは本文の範囲（PDFのページ）で、前付け・目次・付録・参考資料・協力者名簿は含めない。old_filesは学習指導要領LODが指す差し替え前のファイル名。formulaは分数や式の形を文字だけでは表せない冊。",
+ "source": "https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm",
+ "books": [
+  {
+   "id": "sho-01",
+   "school": "小学校",
+   "name": "総則編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "820",
+    "82xn"
+   ],
+   "url": "https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_001.pdf",
+   "sha256": "3bd0282ece62ce9415b56c6197017194d73bf3ce6f261832b60c6396875944b9",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 165
+  },
+  {
+   "id": "sho-02",
+   "school": "小学校",
+   "name": "国語編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "821"
+   ],
+   "url": "https://www.mext.go.jp/content/20220606-mxt_kyoiku02-100002607_002.pdf",
+   "sha256": "4a18f8d0247415c9e27a86e2688b3759cdb0c032a8e07ab51690a13a5fc27c2e",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 173
+  },
+  {
+   "id": "sho-03",
+   "school": "小学校",
+   "name": "社会編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "822"
+   ],
+   "url": "https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_003.pdf",
+   "sha256": "42e890c5dec5e74f971bd49c2d2e799a5bad9904e9a291903dd987494ca1e3aa",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 151
+  },
+  {
+   "id": "sho-04",
+   "school": "小学校",
+   "name": "算数編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "825"
+   ],
+   "url": "https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002607_04.pdf",
+   "sha256": "5eebb7f4ddc516aa47451999659596523a888eb68d49ed7dadeb489c2cd27129",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 344,
+   "formula": true
+  },
+  {
+   "id": "sho-05",
+   "school": "小学校",
+   "name": "理科編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "826"
+   ],
+   "url": "https://www.mext.go.jp/content/20211020-mxt_kyoiku02-100002607_05.pdf",
+   "sha256": "9d325d03639ba91564ca9609d534e40cca5323dafc3213064b45fa851989eccf",
+   "retrieved_on": "2026-12-28",
+   "first": 6,
+   "last": 108,
+   "formula": true
+  },
+  {
+   "id": "sho-06",
+   "school": "小学校",
+   "name": "生活編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "827"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387017_006.pdf",
+   "sha256": "c504bef9e02925166d784bae2f86010c5c7695106331f8ff28b8604d5ce22f87",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 105
+  },
+  {
+   "id": "sho-07",
+   "school": "小学校",
+   "name": "音楽編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "828"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387017_007.pdf",
+   "sha256": "00c5c8939831d359603a0988425ed5041b08469be182389db428309ecfbbfcc3",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 143
+  },
+  {
+   "id": "sho-08",
+   "school": "小学校",
+   "name": "図画工作編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "829"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387017_008.pdf",
+   "sha256": "83082753762102c45e704765933e1f1b45674c7d9bfcc6db21e7f713393665ed",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 129
+  },
+  {
+   "id": "sho-09",
+   "school": "小学校",
+   "name": "家庭編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "82f"
+   ],
+   "url": "https://www.mext.go.jp/content/20240918-mxt_kyoiku01-100002607_02.pdf",
+   "sha256": "db6107cbd8e20e5123bee680ce01e7330e09b993119fd7418dc256a5ce13a0b9",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 91
+  },
+  {
+   "id": "sho-10",
+   "school": "小学校",
+   "name": "体育編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "82g"
+   ],
+   "url": "https://www.mext.go.jp/content/20240918-mxt_kyoiku01-100002607.pdf",
+   "sha256": "b3c92d4c8047e7e611a67d9c5a6aa06fff6682ca368b373927b660f196e2ed63",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 191
+  },
+  {
+   "id": "sho-11",
+   "school": "小学校",
+   "name": "外国語活動・外国語編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "82l",
+    "82h"
+   ],
+   "url": "https://www.mext.go.jp/content/20220614-mxt_kyoiku02-100002607_11.pdf",
+   "sha256": "719b82ba40d11f381762b2c3188e9967100f03f62d7caf35fd8d8fa7ddf203c7",
+   "retrieved_on": "2026-12-28",
+   "first": 8,
+   "last": 144,
+   "parts": [
+    "外国語活動",
+    "外国語"
+   ]
+  },
+  {
+   "id": "sho-12",
+   "school": "小学校",
+   "name": "特別の教科　道徳編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "82k"
+   ],
+   "url": "https://www.mext.go.jp/content/20260318-mxt_kyoiku01-100002607_12.pdf",
+   "sha256": "ceda6d56f931a9d5f0c776fc0b4dcde390b443f06175d9d8a6ab0c6b0ba3b5bd",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 122,
+   "old_files": [
+    "20230313-mxt_kyoiku02-100002607_012.pdf"
+   ]
+  },
+  {
+   "id": "sho-13",
+   "school": "小学校",
+   "name": "総合的な学習の時間編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "82m"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387017_013_1.pdf",
+   "sha256": "921b4932805a9dd17dd5a4b3a35d9f4c5058b0762bcb8a902340edc4cf7bbc77",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 154
+  },
+  {
+   "id": "sho-14",
+   "school": "小学校",
+   "name": "特別活動編",
+   "asset": "MEXT-KAISETSU-SHO",
+   "edition": "elementary-2017-2017",
+   "subjects": [
+    "82n"
+   ],
+   "url": "https://www.mext.go.jp/content/20221213-mxt_kyoiku02-100002607_014.pdf",
+   "sha256": "e9b9f3e77d0b703476701e328fa95b5e156ea50e92c6d6aea6eab6d4381b1659",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 168
+  },
+  {
+   "id": "chu-01",
+   "school": "中学校",
+   "name": "総則編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "830",
+    "83xn"
+   ],
+   "url": "https://www.mext.go.jp/content/20251029-mxt_kyoiku01-100002608.pdf",
+   "sha256": "d7d6c22405f0e421917bc9dd593d11f87cfdb430017a0af91aeac5286dda55a3",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 167,
+   "old_files": [
+    "1387018_001.pdf"
+   ]
+  },
+  {
+   "id": "chu-02",
+   "school": "中学校",
+   "name": "国語編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "831"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387018_002.pdf",
+   "sha256": "d56fb8ec65d401abc7bd8b2cfeae445f8b67be0851cd6173045bf0c4f18ec576",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 147
+  },
+  {
+   "id": "chu-03",
+   "school": "中学校",
+   "name": "社会編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "832"
+   ],
+   "url": "https://www.mext.go.jp/content/20240919-mxt_kyoiku01-100002608.pdf",
+   "sha256": "4475cecb5365a7b91132fb07eef8e801475035273c1004e23921a63cd1c52c80",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 187
+  },
+  {
+   "id": "chu-04",
+   "school": "中学校",
+   "name": "数学編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "835"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387018_004.pdf",
+   "sha256": "849e254fd907721f069ae601e18db0c44ae5b79a5ea8394675f18f867d9d237e",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 179,
+   "formula": true
+  },
+  {
+   "id": "chu-05",
+   "school": "中学校",
+   "name": "理科編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "836"
+   ],
+   "url": "https://www.mext.go.jp/content/20260730-mxt_kyoiku01-100002608_05.pdf",
+   "sha256": "c64ac08d0e536250829609259f79861726ecad0dd02d606e33e9624cdcbfc12c",
+   "retrieved_on": "2026-12-28",
+   "first": 8,
+   "last": 141,
+   "old_files": [
+    "20210830-mxt_kyoiku01-100002608_05.pdf"
+   ],
+   "formula": true
+  },
+  {
+   "id": "chu-06",
+   "school": "中学校",
+   "name": "音楽編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "838"
+   ],
+   "url": "https://www.mext.go.jp/content/20220419-mxt_kyoiku02-100002608_06.pdf",
+   "sha256": "a693f68dea9068f234349d27f598354c627c74cb76c3d06b083f826cdc67aa4d",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 124
+  },
+  {
+   "id": "chu-07",
+   "school": "中学校",
+   "name": "美術編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83a"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387018_007.pdf",
+   "sha256": "aa5039219faf3479bf56d5b653aa9a263079160b2136f1265164bdd50146bb46",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 143
+  },
+  {
+   "id": "chu-08",
+   "school": "中学校",
+   "name": "保健体育編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83g"
+   ],
+   "url": "https://www.mext.go.jp/content/20250213-mxt_kyoiku01-100002608_2.pdf",
+   "sha256": "d090367b2adf7ff99aed995e18046262036025bf0df5829da1190f4f84c483f6",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 270,
+   "old_files": [
+    "20210113-mxt_kyoiku01-100002608_1.pdf"
+   ]
+  },
+  {
+   "id": "chu-09",
+   "school": "中学校",
+   "name": "技術・家庭編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83c"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387018_009.pdf",
+   "sha256": "244ce05b31ca3dee3a3fa2efa80eaff0f3a1d646cc34c4a333b21b7757b3ef99",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 140
+  },
+  {
+   "id": "chu-10",
+   "school": "中学校",
+   "name": "外国語編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83h"
+   ],
+   "url": "https://www.mext.go.jp/content/20210531-mxt_kyoiku01-100002608_010.pdf",
+   "sha256": "fb23621fea98460dfa280e364fb10851910cb9f7bcdf2f6e0ce7784f89cd3479",
+   "retrieved_on": "2026-12-28",
+   "first": 4,
+   "last": 106
+  },
+  {
+   "id": "chu-11",
+   "school": "中学校",
+   "name": "特別の教科　道徳編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83k"
+   ],
+   "url": "https://www.mext.go.jp/content/20250324-mxt_kyoiku01-100002608_01.pdf",
+   "sha256": "da693ebe0e71ba8178d809e52d663fcb4fed647599e3101aafd0075cdda112e6",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 122,
+   "old_files": [
+    "1387018_011.pdf"
+   ]
+  },
+  {
+   "id": "chu-12",
+   "school": "中学校",
+   "name": "総合的な学習の時間編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83m"
+   ],
+   "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/03/18/1387018_012.pdf",
+   "sha256": "7809f46ed2aa9cd39fda5647c1a665a5d8a5ae4669cb8f6d34877b9f6be5b93e",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 150
+  },
+  {
+   "id": "chu-13",
+   "school": "中学校",
+   "name": "特別活動編",
+   "asset": "MEXT-KAISETSU-CHU",
+   "edition": "lower-secondary-2017-2017",
+   "subjects": [
+    "83n"
+   ],
+   "url": "https://www.mext.go.jp/content/20260730-mxt_kyoiku01-100002608_13.pdf",
+   "sha256": "01ab9f2ab0465563249e506a8d036e2143c207d4a1afbf46547aa011a9956b53",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 143,
+   "old_files": [
+    "20230208-mxt_kyoiku02-100002608_013.pdf"
+   ]
+  },
+  {
+   "id": "ko-01",
+   "school": "高等学校",
+   "name": "総則編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "840",
+    "84xn",
+    "84xo"
+   ],
+   "url": "https://www.mext.go.jp/content/20250213-mxt_kyoiku01-100002620_1.pdf",
+   "sha256": "eee23ccd9821157c0d4e62a75f4326ae13039b30738e9a165136de9d8662afe6",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 209
+  },
+  {
+   "id": "ko-02",
+   "school": "高等学校",
+   "name": "国語編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "841"
+   ],
+   "url": "https://www.mext.go.jp/content/20250410-mxt_kyoiku01-100002620_02.pdf",
+   "sha256": "012b3fe4e8c72f92d8c1879ffb02dbf53f27ab31cd09766ccf5da384470ed224",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 288
+  },
+  {
+   "id": "ko-05",
+   "school": "高等学校",
+   "name": "地理歴史編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "843"
+   ],
+   "url": "https://www.mext.go.jp/content/20220802-mxt_kyoiku02-100002620_03.pdf",
+   "sha256": "6544cd71fa2f8374fa4207b9172b64f41468e76c98246123e1c2f60cc357ba6a",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 367
+  },
+  {
+   "id": "ko-06",
+   "school": "高等学校",
+   "name": "公民編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "844"
+   ],
+   "url": "https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002620_04.pdf",
+   "sha256": "58be33d886f0135d0ad1c43fa2b15d7d2a97050f407c39887b37bd4869f4a316",
+   "retrieved_on": "2026-12-28",
+   "first": 5,
+   "last": 175
+  },
+  {
+   "id": "ko-07",
+   "school": "高等学校",
+   "name": "数学編・理数編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "845",
+    "84z"
+   ],
+   "url": "https://www.mext.go.jp/content/20260115-mxt_kyoiku02-100002620_04.pdf",
+   "sha256": "146cdb5444ff88c058caa08de21fd1f9fcdb50949e7bac02bb3908670304d850",
+   "retrieved_on": "2026-12-28",
+   "first": 13,
+   "last": 210,
+   "parts": [
+    "数学",
+    "理数"
+   ],
+   "formula": true
+  },
+  {
+   "id": "ko-08",
+   "school": "高等学校",
+   "name": "理科編・理数編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "846",
+    "84z"
+   ],
+   "url": "https://www.mext.go.jp/content/20250311-mxt_kyoiku02-100002620_05.pdf",
+   "sha256": "6ce6df58f2ba7afce1f51cefe6be6bf03a4818fb0cb4cb59530098728e3dcf64",
+   "retrieved_on": "2026-12-28",
+   "first": 13,
+   "last": 271,
+   "parts": [
+    "理科",
+    "理数"
+   ],
+   "formula": true
+  },
+  {
+   "id": "ko-09",
+   "school": "高等学校",
+   "name": "保健体育編・体育編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84g",
+    "84xa"
+   ],
+   "url": "https://www.mext.go.jp/content/20250328-mxt_kyoiku01-100002620_01.pdf",
+   "sha256": "7a370a13f54af5c5210681b8a57b530da54b83411dc5b37ed789594e5aded8d4",
+   "retrieved_on": "2026-12-28",
+   "first": 13,
+   "last": 339,
+   "parts": [
+    "保健体育",
+    "体育"
+   ]
+  },
+  {
+   "id": "ko-10",
+   "school": "高等学校",
+   "name": "芸術編・音楽編・美術編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84b",
+    "84xb",
+    "84xc"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_08_2.pdf",
+   "sha256": "c9ed6a9fd9d05d49390e6e2cfa711eaf4ce0919079871047524ef9ffcefe1859",
+   "retrieved_on": "2026-12-28",
+   "first": 15,
+   "last": 480,
+   "parts": [
+    "芸術",
+    "音楽",
+    "美術"
+   ]
+  },
+  {
+   "id": "ko-12",
+   "school": "高等学校",
+   "name": "外国語編・英語編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84h",
+    "84xd"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_09_1_2.pdf",
+   "sha256": "d7f0a082c088614b27903f2645ccd227adc149c51a98f655678fdb43e71c35d0",
+   "retrieved_on": "2026-12-28",
+   "first": 11,
+   "last": 231,
+   "parts": [
+    "外国語",
+    "英語"
+   ]
+  },
+  {
+   "id": "ko-18",
+   "school": "高等学校",
+   "name": "家庭編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84f",
+    "84u"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_10_1_2.pdf",
+   "sha256": "a8333ad1365621d1d82828a964d52e03200488822e038235ac245b66af100265",
+   "retrieved_on": "2026-12-28",
+   "first": 13,
+   "last": 294,
+   "parts": [
+    "共通教科",
+    "専門教科"
+   ]
+  },
+  {
+   "id": "ko-19",
+   "school": "高等学校",
+   "name": "情報編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84i",
+    "84x"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_11_1_2.pdf",
+   "sha256": "0a95db55b9ec0570ac4b47586d9f6342c82a0ec5e7c0b071111208ae6e09d443",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 195,
+   "parts": [
+    "共通教科",
+    "専門教科"
+   ]
+  },
+  {
+   "id": "ko-20",
+   "school": "高等学校",
+   "name": "理数編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84j"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_12_1_1_2.pdf",
+   "sha256": "22c8da20420f2abfc6f49543abfce8794a4cd7ad74ff993c5cf568627ed77777",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 62,
+   "formula": true
+  },
+  {
+   "id": "ko-22",
+   "school": "高等学校",
+   "name": "農業編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84p"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_13_1_1_2.pdf",
+   "sha256": "badfcf34bfbdc8ddd11bab97ef5efb1a2fa3623d5ce61884230b65f617a1056c",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 280
+  },
+  {
+   "id": "ko-23",
+   "school": "高等学校",
+   "name": "工業編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84q"
+   ],
+   "url": "https://www.mext.go.jp/content/20251203-mxt_kyoiku01-100002620_23.pdf",
+   "sha256": "b4b53a1e1cb9b1e64ea578eb5eb36c692c42327c4cdff34bf1429f491019f959",
+   "retrieved_on": "2026-12-28",
+   "first": 11,
+   "last": 398
+  },
+  {
+   "id": "ko-24",
+   "school": "高等学校",
+   "name": "商業編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84r"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_15_1_1_2.pdf",
+   "sha256": "96b23aa069f754e632630b0515fb7fff6394f5113aaf3482cb47db82172e9eb9",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 177
+  },
+  {
+   "id": "ko-25",
+   "school": "高等学校",
+   "name": "水産編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84t"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_16_1_1_2.pdf",
+   "sha256": "f686d8a1c3ac9758880c0556c40d71bc39804e63260043487730c06fe30b2ba5",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 195
+  },
+  {
+   "id": "ko-26",
+   "school": "高等学校",
+   "name": "看護編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84w"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_18_1_1_2.pdf",
+   "sha256": "efbf1dd4e0665166e3269b877d7152d853c9dde743ea84bbc9ca2a8170ab19ca",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 112
+  },
+  {
+   "id": "ko-27",
+   "school": "高等学校",
+   "name": "福祉編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84y"
+   ],
+   "url": "https://www.mext.go.jp/content/1407073_20_1_1_2.pdf",
+   "sha256": "37dfc1126b201e216953074186842a640e56e7029b6bceee9648d10c839cf595",
+   "retrieved_on": "2026-12-28",
+   "first": 7,
+   "last": 93
+  },
+  {
+   "id": "ko-28",
+   "school": "高等学校",
+   "name": "総合的な探究の時間編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84m"
+   ],
+   "url": "https://www.mext.go.jp/content/20260115-mxt__kyoiku01_2_9.pdf",
+   "sha256": "e012ec38bed88c22948f8a47c23948ce1f13ffdcef8d48188e2d5713cc68ad50",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 161
+  },
+  {
+   "id": "ko-29",
+   "school": "高等学校",
+   "name": "特別活動編",
+   "asset": "MEXT-KAISETSU-KO",
+   "edition": "upper-secondary-2018-2018",
+   "subjects": [
+    "84n"
+   ],
+   "url": "https://www.mext.go.jp/content/1407196_22_1_1_2.pdf",
+   "sha256": "443d8d91bd7ce9f8e3122f71822269130a6204910b5ece9200d152751b49655e",
+   "retrieved_on": "2026-12-28",
+   "first": 9,
+   "last": 135
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { commentary, editions, href } from "../../../lib/data.ts";
+import { subjectLabel } from "../../../lib/labels.ts";
+export const getStaticPaths = () => commentary.map((b) => ({ params: { book: b.id }, props: { b } }));
+const { b } = Astro.props;
+const e = editions.find((x) => x.id === b.edition)!;
+// 章（編があれば編と章）ごとにまとめる
+const groups: { title: string; items: { n: number; label: string; d: number }[] }[] = [];
+const depth = b.parts ? 2 : 1;
+for (const s of b.sections) {
+  const title = s.h.slice(0, depth).join("　");
+  if (groups.at(-1)?.title !== title) groups.push({ title, items: [] });
+  groups.at(-1)!.items.push({ n: s.n, label: s.h.length > depth ? s.h.at(-1)! : "章のはじめ", d: Math.max(0, s.h.length - depth - 1) });
+}
+---
+<Base title={`${b.school} ${b.name}｜解説`} description={`${b.school}学習指導要領解説 ${b.name}の本文。${b.sections.length}の節に分けて読めます。`}>
+  <p class="muted path"><a href={href("/")}>トップ</a> › <a href={href("/commentary/")}>解説</a></p>
+  <h1>{b.school}　解説　{b.name}</h1>
+  <form class="search" action={href("/search/")} role="search"><input type="hidden" name="kind" value="kaisetsu" /><input type="hidden" name="book" value={b.id} /><input type="search" name="q" aria-label="この解説の中で調べたい言葉" placeholder="この解説の中を探す" autocomplete="off" /><button class="btn primary">探す</button></form>
+  <div class="contents">{groups.map((g) => g.items.length === 1 && g.items[0]!.label === "章のはじめ" ? <h2><a href={href(`/commentary/${b.id}/${g.items[0]!.n}/`)}>{g.title}</a></h2> : <><h2>{g.title}</h2><ol>{g.items.map((x) => <li style={x.d ? `--d:${x.d}` : undefined}><a href={href(`/commentary/${b.id}/${x.n}/`)}>{x.label}</a></li>)}</ol></>)}</div>
+  <h2>もとになっている学習指導要領</h2>
+  <ul class="subjects">{b.subjects.map((s) => <li><a class="btn" href={href(`/document/${b.edition}/${s}/`)}>{subjectLabel(e.subjects.find((x) => x.slug === s)!.name)}の本文</a></li>)}</ul>
+  <p class="muted">出典：<a href={b.url}>文部科学省「{b.school}学習指導要領解説　{b.name}」（PDF）↗</a>を加工。図・写真・表・付録は載せていません。</p>
+</Base>
