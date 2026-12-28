@@ -4,6 +4,7 @@ import test from "node:test";
 import { diff, sides } from "../src/lib/diff.ts";
 import { expand, matchRows, toRows, type CourseFile } from "../src/lib/match.ts";
 import { normalize, ranges } from "../src/lib/normalize.ts";
+import { tableText } from "../src/lib/table.ts";
 import { everydayWords } from "../src/lib/words.ts";
 import type { Meta } from "../src/lib/types.ts";
 
@@ -11,6 +12,11 @@ const json = <T>(p: string) => JSON.parse(readFileSync(new URL(p, import.meta.ur
 
 test("正規化はPython側と同じ結果になる", () => {
   for (const [a, b] of json<[string, string][]>("../../tests/normalize-cases.json")) assert.equal(normalize(a), b);
+});
+test("表を写すとき、となりのセルの数字がつながらない", () => {
+  assert.equal(tableText([[{ text: "3" }, { text: "1" }]]), "3\t1");
+  assert.equal(tableText([[{ text: "国語", r: 2 }, { text: "現代文\n" }, { text: "4" }], [{ text: "古典" }, { text: "2" }]]), "国語\t現代文\t4\n\t古典\t2");
+  assert.equal(tableText([[{ text: "計", c: 2 }, { text: "9" }]]), "計\t\t9");
 });
 test("強調範囲は原文の位置を指す", () => {
   const t = "見方・考え方を働かせ，見方を広げる";

@@ -68,7 +68,7 @@ def test_audit_fails_on_missing_data(tmp_path):
 
 
 # --- 台帳
-@pytest.mark.parametrize("name,schema", [("lod-sources.json", "lod-source"), ("rights-decisions.json", "rights-decision"), ("corrections.json", "correction")])
+@pytest.mark.parametrize("name,schema", [("lod-sources.json", "lod-source"), ("rights-decisions.json", "rights-decision"), ("corrections.json", "correction"), ("additional-sources.json", "additional-source")])
 def test_manifest_matches_schema(name, schema):
     s = json.loads((SCHEMAS / f"{schema}.schema.json").read_text("utf-8"))
     for row in load(name):
@@ -155,6 +155,23 @@ def test_known_publications_only_fill_unsurveyed_cells():
     items = catalog.known_publications()["items"]
     assert all(i["group"] in {g[0] for g in catalog.GROUPS} and set(i["schools"]) <= set(catalog.SCHOOLS) for i in items)
     assert "issued" in {c["state"] for c in catalog.coverage([], [], items)}
+
+
+def test_kindergarten_guideline_continued_between_1964_and_1989():
+    k = catalog.known_publications()
+    cells = {(c["group"], c["school"], c["category"]): c for c in catalog.coverage([], [], k["items"], k["source"])}
+    for g in ("1968", "1977"):
+        assert cells[g, "幼", "指導要領"]["state"] == "continued"
+    assert all(c["note"] and c["source"]["url"].startswith("https://") for c in cells.values() if c["state"] in ("issued", "continued"))
+
+
+def test_additional_sources_do_not_repeat_the_seed():
+    """収集台帳と重ならず、答申は発行年でなく対応する改訂の区分に入る。"""
+    seed, added = {r["source_url"] for r in catalog.load_seed()}, catalog.additional()
+    assert len({a["url"] for a in added}) == len(added) == len({a["id"] for a in added})
+    assert not seed & {a["url"] for a in added}
+    docs, _ = catalog.build([])
+    assert next(d for d in docs if d["id"] == "SRC-0097")["schools"] == ["小", "中", "特支"]
 
 
 def test_seed_is_complete_and_unique():

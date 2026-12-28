@@ -6,6 +6,12 @@ export const getStaticPaths = () => meta.groups.map((g, i) => ({ params: { group
 const { g, prev, next } = Astro.props;
 const ds = docs.filter((d) => d.group === g.id), es = editions.filter((e) => e.group === g.id && e.has_text);
 const cats = [...meta.categories, "索引・調査資料"];
+// 学校種ごとの欄のうち、同じ内容のものは1行にまとめる
+const facts = new Map<string, { schools: string[]; category: string; note: string; source: { title: string; url: string } }>();
+for (const x of coverage) if (x.group === g.id && x.note && x.source) {
+  const k = x.category + x.note, f = facts.get(k);
+  if (f) f.schools.push(x.school); else facts.set(k, { schools: [x.school], category: x.category, note: x.note, source: x.source });
+}
 const gaps = meta.categories.map((c) => [c, coverage.filter((x) => x.group === g.id && x.category === c && x.state === "unsurveyed").map((x) => x.school)] as const).filter(([, s]) => s.length);
 ---
 <Base title={g.label} description={`${g.label}の学習指導要領・解説・答申・通知${ds.length}件の所在と権利条件。`}>
@@ -13,6 +19,7 @@ const gaps = meta.categories.map((c) => [c, coverage.filter((x) => x.group === g
   <p class="lead">{g.note}</p>
   {es.length > 0 && <><h2>本文を読む</h2><ul class="subjects">{es.map((e) => <li><a class="btn" href={href(`/document/${e.id}/`)}>{e.school} {editionLabel(e)}</a></li>)}</ul></>}
   {cats.map((c) => { const xs = ds.filter((d) => d.category === c); return xs.length > 0 && <><h2>{c}<span class="muted">　{xs.length}件</span></h2><DocList items={xs} /></>; })}
+  {facts.size > 0 && <><h2>見られる場所は未調査でも、分かっていること</h2><ul>{[...facts.values()].map((f) => <li>{f.category}（{f.schools.join("・")}）：{f.note}<br /><span class="muted">根拠：<a href={f.source.url} rel="noopener">{f.source.title} ↗</a></span></li>)}</ul></>}
   {gaps.length > 0 && <><h2>まだ調べていない範囲</h2><p>資料が存在しないという意味ではありません。</p><ul>{gaps.map(([c, s]) => <li>{c}：{s.join("・")}</li>)}</ul></>}
   <p class="switch">{prev && <a class="btn" href={href(`/archive/${prev.id}/`)}>← {prev.label}</a>}{next && <a class="btn" href={href(`/archive/${next.id}/`)}>{next.label} →</a>}</p>
 </Base>

@@ -69,6 +69,158 @@
       ],
       "category": "解説・指導書",
       "note": "学習指導要領解説・幼稚園教育要領解説として発行。2004〜06年に一部補訂"
+    },
+    {
+      "group": "1947",
+      "schools": [
+        "小"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1950年6月、小学校家庭科の存否など）、道徳教育の振興についての答申（1951年1月）、社会科の改善に関する答申（1953年）",
+      "source": {
+        "title": "小学校学習指導要領（平成29年告示）解説 総則編（改訂の経過）",
+        "url": "https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_001.pdf#page=155"
+      }
+    },
+    {
+      "group": "1947",
+      "schools": [
+        "中"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の道徳教育の振興についての答申（1951年1月）、社会科の改善に関する答申（1953年）",
+      "source": {
+        "title": "中学校学習指導要領（平成29年告示）解説 総則編（改訂の経過）",
+        "url": "https://www.mext.go.jp/content/20251029-mxt_kyoiku01-100002608.pdf#page=158"
+      }
+    },
+    {
+      "group": "1958",
+      "schools": [
+        "小",
+        "中"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1958年3月。諮問の題は「小学校・中学校教育課程の改善について」）",
+      "source": {
+        "title": "小学校学習指導要領（平成29年告示）解説 総則編（改訂の経過）",
+        "url": "https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_001.pdf#page=155"
+      }
+    },
+    {
+      "group": "1968",
+      "schools": [
+        "小"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1967年10月。諮問の題は「小学校・中学校の教育課程の改善について」）",
+      "source": {
+        "title": "学制百二十年史 第一節 初等教育",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318271.htm"
+      }
+    },
+    {
+      "group": "1968",
+      "schools": [
+        "中"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1968年6月）",
+      "source": {
+        "title": "学制百二十年史 第二節 中等教育",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318273.htm"
+      }
+    },
+    {
+      "group": "1968",
+      "schools": [
+        "高"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1969年9月）",
+      "source": {
+        "title": "学制百二十年史 第二節 中等教育",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318273.htm"
+      }
+    },
+    {
+      "group": "1977",
+      "schools": [
+        "小",
+        "中",
+        "高"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1976年12月。諮問の題は「小学校、中学校及び高等学校の教育課程の改善について」）",
+      "source": {
+        "title": "学制百二十年史 教育課程の改訂",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+      }
+    },
+    {
+      "group": "1977",
+      "schools": [
+        "特支"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申。1979年7月の改訂は答申を受けたものとあるが、答申の時期は書かれていない",
+      "source": {
+        "title": "学制百二十年史 教育課程の改訂",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+      }
+    },
+    {
+      "group": "1989",
+      "schools": [
+        "幼",
+        "小",
+        "中",
+        "高"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申（1987年12月。諮問の題は「幼稚園、小学校、中学校及び高等学校の教育課程の基準の改善について」）",
+      "source": {
+        "title": "学制百二十年史 教育課程の改訂",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+      }
+    },
+    {
+      "group": "1989",
+      "schools": [
+        "特支"
+      ],
+      "category": "答申",
+      "note": "教育課程審議会の答申。1989年10月の改訂は答申を受けたものとあるが、答申の時期は書かれていない",
+      "source": {
+        "title": "学制百二十年史 教育課程の改訂",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+      }
+    },
+    {
+      "group": "1968",
+      "schools": [
+        "幼"
+      ],
+      "category": "指導要領",
+      "note": "この時期に全面改訂はなく、1964年の幼稚園教育要領が1989年の全面改訂まで続いた。一部改正や通知の有無は未調査",
+      "source": {
+        "title": "学制百二十年史 教育課程の改訂",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+      },
+      "state": "continued"
+    },
+    {
+      "group": "1977",
+      "schools": [
+        "幼"
+      ],
+      "category": "指導要領",
+      "note": "この時期に全面改訂はなく、1964年の幼稚園教育要領が1989年の全面改訂まで続いた。一部改正や通知の有無は未調査",
+      "source": {
+        "title": "学制百二十年史 教育課程の改訂",
+        "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+      },
+      "state": "continued"
     }
   ]
 }

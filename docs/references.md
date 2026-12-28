@@ -39,6 +39,8 @@
 
 ## 歴史資料の目録
 
+- 答申と改訂の経過: 文部科学省『学制百二十年史』の[初等教育](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318271.htm)、[中等教育](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318273.htm)、[教育課程の改訂](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm)
+- 平成20・21年改訂の[関係通知](https://www.mext.go.jp/a_menu/shotou/new-cs/youryou/1304440.htm)と[移行措置](https://www.mext.go.jp/a_menu/shotou/new-cs/youryou/1304407.htm)（文部科学省）
 - [学習指導要領の一覧（国立教育政策研究所）](https://erid.nier.go.jp/guideline.html)
   - 国会図書館WARPの保存版: [2025年11月1日](https://warp.ndl.go.jp/web/20251101090752/https://erid.nier.go.jp/guideline.html)（台帳の参照元）、[2025年12月3日](https://warp.ndl.go.jp/web/20251203100946/https://erid.nier.go.jp/guideline.html)（差分は未照合）
 - [日本―学習指導要領の調べ方（国立国会図書館）](https://ndlsearch.ndl.go.jp/rnavi/politics/post_505)

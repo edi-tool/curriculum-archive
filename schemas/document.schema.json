@@ -158,7 +158,8 @@
       "enum": [
         "seed",
         "lod",
-        "mext"
+        "mext",
+        "added"
       ]
     }
   },
