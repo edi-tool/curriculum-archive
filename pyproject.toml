@@ -1,0 +1,18 @@
+[project]
+name = "curriculum-archive"
+version = "0.1.0"
+description = "学習指導要領アーカイブのデータ処理"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pyoxigraph>=0.4", "jsonschema>=4.23"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--basetemp=.pytest_cache/tmp"

@@ -1,0 +1,32 @@
+# 第三者のデータとソフトウェア
+
+## データ
+
+版・取得元・SHA-256の正本は [manifest/lod-sources.json](manifest/lod-sources.json) です。
+
+### 学習指導要領LOD
+
+- 作成: 教育データプラス研究会
+- 公開元: https://w3id.org/jp-cos/ ／ https://github.com/jp-cos/jp-cos.github.io
+- ライセンス: CC BY 4.0
+- 原データ: 文部科学省「学習指導要領コードのコード表（全体版）」 https://www.mext.go.jp/a_menu/other/data_00002.htm
+- 加工: 版・教科ごとに分割してJSONに変換。検索用の正規化文字列と新旧対応の候補を付加。本文の文字は変更していない
+
+### 教科書LOD
+
+- 公開元: https://w3id.org/jp-textbook/ ／ https://github.com/jp-textbook/jp-textbook.github.io
+- ライセンス: 書誌は CC0 1.0、単元情報は CC BY 4.0（教科書編修趣意書から作成されたもの）
+- 加工: 学習指導要領コードを持つ単元だけを抽出してJSONに変換。教科書の本文や紙面は含まない
+
+## ソフトウェア
+
+配布するサイトには、実行時に読み込む第三者のライブラリやフォントを含めていません。ビルドには次を使います。
+
+| 名称 | ライセンス |
+|---|---|
+| Astro、@astrojs/check | MIT |
+| TypeScript | Apache-2.0 |
+| pyoxigraph | MIT または Apache-2.0 |
+| jsonschema、pytest | MIT |
+
+間接的な依存は `uv.lock` と `web/package-lock.json` に記録しています。

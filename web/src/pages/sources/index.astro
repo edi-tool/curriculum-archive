@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import { licenseName, meta } from "../../lib/data.ts";
+---
+<Base title="データの出所" description="このサイトが使う外部データの版、取得元、ライセンス、ハッシュ値の一覧。">
+  <h1>データの出所</h1>
+  <p class="lead">外部データは、コミットとSHA-256で版を固定して取り込んでいます。配布元のライセンスをそのまま引き継ぎます。</p>
+  <div class="table"><table><thead><tr><th>データ</th><th>内容</th><th>版</th><th>ライセンス</th><th>SHA-256</th></tr></thead><tbody>
+    {meta.sources.map((s) => <tr><td><a href={s.homepage}>{s.dataset}</a><br /><a href={s.url}>{s.file}</a></td><td>{s.description}</td><td>{s.dataset_version}<br /><span class="muted">{s.commit.slice(0, 7)}</span></td><td>{licenseName[s.license]}</td><td><code>{s.sha256.slice(0, 16)}…</code></td></tr>)}
+  </tbody></table></div>
+  <h2>参照しているサービス</h2>
+  <ul>{meta.services.map((s) => <li><a href={s.source_url}>{s.title}</a><span class="muted">　{s.rights_basis}</span></li>)}</ul>
+</Base>

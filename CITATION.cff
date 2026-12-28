@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: このデータやソフトウェアを利用した場合は、次の情報で引用してください。本文を利用した場合は、学習指導要領LODもあわせて引用してください。
+title: 学習指導要領アーカイブ（curriculum-archive）
+type: dataset
+authors:
+  - family-names: ISHIKAWA
+    given-names: Natsuki
+version: 0.1.0
+date-released: "2026-12-28"
+repository-code: https://github.com/napple02/curriculum-archive
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: 1947年以降の学習指導要領・解説・答申・通知の所在を資料単位で記録し、横断検索と新旧比較を提供するオープンアーカイブ。
+keywords: [学習指導要領, 教育課程, 教育史, Linked Open Data]
+references:
+  - type: dataset
+    title: 学習指導要領LOD
+    authors:
+      - name: 教育データプラス研究会
+    version: "3.0"
+    url: https://w3id.org/jp-cos/
+    license: CC-BY-4.0
+  - type: dataset
+    title: 教科書LOD
+    authors:
+      - name: 教科書LODプロジェクト
+    version: "31.0"
+    url: https://w3id.org/jp-textbook/

@@ -1,0 +1,25 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/data.ts";
+---
+<Base title="コードから開く" noindex>
+  <h1>コードから開く</h1>
+  <p id="msg" role="status">該当する項目を探しています…</p>
+  <p><a href={href("/search/")}>検索する</a></p>
+</Base>
+<script>
+  import { base, getJSON } from "../../scripts/util.ts";
+  import type { Edition } from "../../lib/types.ts";
+  const code = new URLSearchParams(location.search).get("code") ?? "", msg = document.querySelector("#msg")!;
+  if (!/^[0-9A-Za-z]{16}$/.test(code)) msg.textContent = "16桁の学習指導要領コードを指定してください。";
+  else {
+    const slug = [...code.slice(0, 3)].map((c) => (/[a-z]/.test(c) ? "x" + c : c.toLowerCase())).join("");
+    const cands = (await getJSON<Edition[]>("editions.json")).filter((e) => e.subjects.some((s) => s.slug === slug)).reverse();
+    let found = false;
+    for (const e of cands) {
+      const d = await getJSON<{ sections: { c: string }[] }>(`text/${e.id}/${slug}.json`);
+      if (d.sections.some((s) => s.c === code)) { found = true; location.replace(`${base}/document/${e.id}/${slug}/#c${code}`); break; }
+    }
+    if (!found) msg.textContent = `コード ${code} の項目は見つかりませんでした。`;
+  }
+</script>

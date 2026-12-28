@@ -1,0 +1,38 @@
+# 参考文献・関連プロジェクト
+
+「確認」は、2026年12月28日にページを開いて内容を見たものです。それ以外は所在の記録で、内容は未確認です。
+
+## 学習指導要領コード
+
+- [文部科学省 教育データ標準](https://www.mext.go.jp/a_menu/other/data_00001.htm)
+- [学習指導要領コードについて（文部科学省）](https://www.mext.go.jp/content/20201016-mxt_syoto01-000010374_3.pdf)
+- [学習指導要領コード 活用イメージ（内閣府）](https://www5.cao.go.jp/keizai-shimon/kaigi/special/reform/wg7/20201030/shiryou1-1_3.pdf)
+- [学習指導要領コード付与実証テスト 実施要領（ICT CONNECT 21）](https://ictconnect21.jp/ict/wp-content/uploads/2022/01/CSC_2_youryou.pdf)
+- [学習指導要領のコード化とデジタルアーカイブ（前編）](https://note.com/note_ns/n/n73dbe97554d5)・[（後編）](https://note.com/note_ns/n/n299916b34b0d)（ナカシャクリエイテブ、2024年）— 確認。コードの桁の意味と利活用の動向
+
+## データセットとツール
+
+- [学習指導要領LOD](https://w3id.org/jp-cos/) — 確認。このプロジェクトの基盤
+- [教科書LOD](https://w3id.org/jp-textbook/) — 確認。このプロジェクトの基盤
+- [学習指導要領と学習指導要領解説データセット（ICT CONNECT 21）](https://ictconnect21.jp/cscode2023/) — 確認。データの利用条件は未確認のため、取り込んでいない
+- [S×UKILAM LOD Easy アプリ](https://sukilam.ldas.jp/) — 確認。学校種・教科・時代などの入口から教材を探せる
+- 学習指導要領コードの推薦アプリの試作（nakamura196）[記事1](https://zenn.dev/nakamura196/articles/17d51d607bc8dc)・[記事2](https://zenn.dev/nakamura196/articles/a1b8210db0480c) — 記事1は [移転先](https://ldas.jp/ja/posts/prototype-of-a-course-of-study-code/) の案内だけを確認
+
+## 論文・報告書
+
+- 榎本聡・大井将生・高久雅生・阿児雄之・有山裕美子・江草由佳「[学習指導要領のLinked Open Data化による学習への利活用に向けた検討](https://www.jstage.jst.go.jp/article/jsetstudy/2022/1/2022_JSET2022-1-C4/_pdf/-char/ja)」『日本教育工学会研究報告集』2022(1)、2022年
+- 中川哲・清遠和弘・白鳥亮・貫井真史・堀田龍也「[学習指導要領コードを用いてデジタル教科書と外部教材を連携させるシステム開発に関する検討](https://www.jstage.jst.go.jp/article/jsetstudy/2023/2/2023_JSET2023-2-A6/_article/-char/ja/)」『日本教育工学会研究報告集』2023(2)、2023年
+- [データ連携の実現に向けた実証調査研究について（デジタル庁）](https://ictconnect21.jp/ict/wp-content/uploads/2023/08/20230802_document_02.pdf)
+- [令和5年度 教育関連データのデータ連携の実現に向けた実証調査研究 実証事業報告書（富士ソフト）](https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/0872d81d-2e9d-4ba2-a5f9-39b29cdc3975/7f7120b5/20240419_policies_education_research_01.pdf)
+- [学習eポータル標準モデル（ICT CONNECT 21）](https://ictconnect21.jp/ict/wp-content/uploads/2024/03/20240319_document_04.pdf)
+
+## 博物館・アーカイブの学習活用
+
+- [学習活動の手引き（JICA横浜 海外移住資料館）](https://www.jica.go.jp/domestic/jomm/education/__icsFiles/afieldfile/2024/02/27/gakusyu-tebiki_comp.pdf)
+- [博物館を活用した授業例（横浜市歴史博物館）](https://www.rekihaku.city.yokohama.jp/taisyou/school/ex_class/)
+
+## 歴史資料の目録
+
+- [学習指導要領の一覧（国立教育政策研究所）](https://erid.nier.go.jp/guideline.html)
+  - 国会図書館WARPの保存版: [2025年11月1日](https://warp.ndl.go.jp/web/20251101090752/https://erid.nier.go.jp/guideline.html)（台帳の参照元）、[2025年12月3日](https://warp.ndl.go.jp/web/20251203100946/https://erid.nier.go.jp/guideline.html)（差分は未照合）
+- [日本―学習指導要領の調べ方（国立国会図書館）](https://ndlsearch.ndl.go.jp/rnavi/politics/post_505)

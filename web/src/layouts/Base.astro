@@ -1,0 +1,38 @@
+---
+import "../styles/global.css";
+import { base, href } from "../lib/data.ts";
+interface Props { title?: string; description?: string; noindex?: boolean }
+const site = "学習指導要領アーカイブ";
+const { title, description = "1947年以降の学習指導要領・解説・答申・通知の所在をまとめ、本文の横断検索と新旧比較ができる非公式のオープンアーカイブ。", noindex } = Astro.props;
+const full = title ? `${title}｜${site}` : site;
+const nav = [["/search/", "検索"], ["/compare/", "新旧比較"], ["/timeline/", "年代から"], ["/coverage/", "収録状況"]] as const;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="ja" data-base={base}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(path, Astro.site).href} />}
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skiplink" href="#main">本文へ</a>
+    <header class="top"><div class="wrap">
+      <a class="brand" href={href("/")}>{site}</a>
+      <nav aria-label="主なページ">{nav.map(([p, l]) => <a href={href(p)} aria-current={path.startsWith(href(p)) ? "page" : undefined}>{l}</a>)}</nav>
+    </div></header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer><div class="wrap">
+      <nav aria-label="このサイトについて"><a href={href("/about/rights/")}>権利と出典</a><a href={href("/sources/")}>データの出所</a><a href={href("/data/")}>データの利用</a><a href="https://github.com/napple02/curriculum-archive">GitHub</a></nav>
+      <p>個人が運営する非公式のサイトです。文部科学省、国立教育政策研究所、国立国会図書館の公式サイトではありません。</p>
+      <p>本文は、文部科学省「学習指導要領コードのコード表（全体版）」を基にした<a href="https://w3id.org/jp-cos/">学習指導要領LOD</a>（CC BY 4.0）を加工して掲載しています。正確な内容は、告示（官報）と文部科学省の原典で確認してください。</p>
+    </div></footer>
+  </body>
+</html>

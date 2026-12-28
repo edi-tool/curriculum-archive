@@ -1,0 +1,7 @@
+[
+  {"record_id": "SRC-0214", "field": "priority", "value": "P0", "reason": "最優先の外部データ基盤とする方針（2026-12-28）"},
+  {"record_id": "SRC-0215", "field": "priority", "value": "P0", "reason": "最優先の外部データ基盤とする方針（2026-12-28）"},
+  {"record_id": "SRC-0210", "field": "group", "value": "cross", "reason": "昭和22年〜平成15年を通覧する資料で、特定の改訂期に属さない"},
+  {"record_id": "SRC-0211", "field": "group", "value": "cross", "reason": "歴代答申の一覧で、特定の改訂期に属さない"},
+  {"record_id": "SRC-0212", "field": "group", "value": "cross", "reason": "1947〜2018年度を通覧する目録で、特定の改訂期に属さない"}
+]
