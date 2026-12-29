@@ -11,7 +11,7 @@ const notes = [...new Map(meta.notes.map((n) => [n.source.url, n.source])).value
   <div class="table"><table><thead><tr><th>データ</th><th>内容</th><th>版</th><th>ライセンス</th><th>SHA-256</th></tr></thead><tbody>
     {meta.sources.map((s) => <tr><td><a href={s.homepage}>{s.dataset}</a><br /><a href={s.url}>{s.file}</a></td><td>{s.description}</td><td>{s.dataset_version}<br /><span class="muted">{s.commit.slice(0, 7)}</span></td><td>{licenseName[s.license]}</td><td><code>{s.sha256.slice(0, 16)}…</code></td></tr>)}
   </tbody></table></div>
-  <h2>学習指導要領コードの版</h2>
+  <h2>本文のもとになった表の版</h2>
   <p>2008年改訂以降の本文は、文部科学省が公開している<a href={codes.url}>学習指導要領コードの表</a>がもとになっています。{jdate(codes.checked_on)}に公式の最新の版と比べたところ、{codes.tables.length}種類のうち{codes.tables.length - behind.length}種類は同じでした。</p>
   {behind.length > 0 && <ul>{behind.map((t) => <li>{t.school}（{t.notice}）は、バージョン{ver(t.used)}をもとにしています。公式の最新はバージョン{ver(t.version)}（{jdate(t.published)}公表）です。内容のちがいは調べていません。</li>)}</ul>}
   <h2>1989年・1998年改訂の本文</h2>
