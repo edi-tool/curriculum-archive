@@ -11,7 +11,9 @@ const parents = new Set<string>();
 secs.forEach((x, i) => { if (secs[i + 1] && secs[i + 1]!.d > x.d) parents.add(x.c); });
 const min = Math.min(...secs.map((x) => x.d));
 // 見出し＝下位の項目を持ち、文になっていない短い項目
-const isHead = (x: Section) => !!x.h || !x.tb && !(!e.coded && /^[(（]/.test(x.t)) && x.t.trim().length <= 32 && !/[。．]$/.test(x.t.trim()) && (parents.has(x.c) || x.d === min);
+// 「１　目　標」「２　内　容」は、下の項目の付き方にかかわらず見出しにする
+const LABEL = /^[0-9０-９]+[\s　]+(目標|内容|指導上の留意事項|内容の取り?扱い)$/;
+const isHead = (x: Section) => !!x.h || LABEL.test(x.t.trim().replace(/^([0-9０-９]+[\s　]+)(.+)$/, (_, n: string, t: string) => n + t.replace(/[\s　]/g, ""))) || !x.tb && !(!e.coded && /^[(（]/.test(x.t)) && x.t.trim().length <= 32 && !/[。．]$/.test(x.t.trim()) && (parents.has(x.c) || x.d === min);
 // 「第1　目標（改行）本文」のように、見出しと文が1項目に入っているもの
 const lead = (x: Section) => x.tb ? null : x.t.trim().match(/^(第[\s　]*[0-9０-９]+[\s　]*[^\n。．]{1,24})\n([\s\S]+)$/);
 const toc = secs.filter((x) => (isHead(x) || lead(x)) && x.d - min <= 2);
@@ -30,13 +32,14 @@ const label = subjectLabel(s.name);
   <p class="muted">項目の右の「⋯」を押すと、{books.length > 0 && "解説、"}{others.length > 1 && "改訂での移り変わり、"}引用、控えなどを選べます。</p>
   <p class="switch">{others.length > 1 && <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>ほかの年とくらべる</a>}{books.map((b) => <a class="btn small" href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
   <div class="readbar">
+    <button type="button" class="btn small tocbtn" popovertarget="toc">目次・教科</button>
     {grades.length > 1 && <div class="seg" id="grades" role="group" aria-label="学年"><button type="button" data-grade="" aria-pressed="true">全学年</button>{grades.map((g) => <button type="button" data-grade={g} aria-pressed="false">{g}年</button>)}</div>}
-    <form id="find" class="find" role="search" hidden><input type="search" aria-label={`${label}の中を探す`} placeholder="この教科の中を探す" autocomplete="off" /><span id="find-n" role="status"></span><button type="button" id="find-prev" aria-label="前の場所へ">↑</button><button type="submit" aria-label="次の場所へ">↓</button></form>
+    <form id="find" class="find" role="search" hidden><input type="search" aria-label={`${label}の中を探す`} placeholder="この中を探す" autocomplete="off" /><span id="find-n" role="status"></span><button type="button" id="find-prev" aria-label="前の場所へ">↑</button><button type="submit" aria-label="次の場所へ">↓</button></form>
   </div>
   <div class="reader">
-    <div class="toc">
-      {toc.length > 1 && <details open><summary>目次</summary><ol>{toc.map((x) => <li><a class={`l${x.d - min}`} data-g={x.g} href={`#c${x.c}`}>{lead(x)?.[1] ?? x.t.trim()}</a></li>)}</ol></details>}
-      <details><summary>ほかの教科</summary><ol>{e.subjects.map((y) => <li><a href={href(`/document/${e.id}/${y.slug}/`)} aria-current={y.slug === s.slug ? "page" : undefined}>{subjectLabel(y.name)}</a></li>)}</ol></details>
+    <div class="toc" id="toc" popover>
+      {toc.length > 1 && <details class="t-here" open><summary>目次</summary><ol>{toc.map((x) => <li><a class={`l${x.d - min}`} data-g={x.g} href={`#c${x.c}`}>{lead(x)?.[1] ?? x.t.trim()}</a></li>)}</ol></details>}
+      <details class="t-other"><summary>ほかの教科</summary><ol>{e.subjects.map((y) => <li><a href={href(`/document/${e.id}/${y.slug}/`)} aria-current={y.slug === s.slug ? "page" : undefined}>{subjectLabel(y.name)}</a></li>)}</ol></details>
     </div>
     <article id="reader" data-edition={e.id} data-slug={s.slug} data-subject={s.name} data-coded={e.coded ? "" : undefined}>
       {secs.map((x) => <div class:list={["sec", isHead(x) && `h h${x.d - min}`]} id={`c${x.c}`} style={x.d > min ? `--d:${Math.min(x.d - min, 6)}` : undefined} data-g={x.g} data-k={x.k?.join(" ")} data-kc={x.kc} data-u={x.u}>{x.tb ? <div class="table"><table>{x.tb.map((r) => <tr>{r.map((c) => c.h ? <th rowspan={c.r} colspan={c.c}>{c.x}</th> : <td rowspan={c.r} colspan={c.c}>{c.x}</td>)}</tr>)}</table></div> : <p class="body">{lead(x) ? <><strong>{lead(x)![1]}</strong>{"\n" + lead(x)![2]}</> : x.t.trim()}</p>}<button class="pick" type="button" aria-expanded="false" aria-label="この項目の移り変わり・引用・控え">⋯</button></div>)}
@@ -54,4 +57,4 @@ const label = subjectLabel(s.name);
   </div>
   <p class="switch">{prev && <a class="btn" href={href(`/document/${e.id}/${prev.slug}/`)}>← {subjectLabel(prev.name)}</a>}{next && <a class="btn" href={href(`/document/${e.id}/${next.slug}/`)}>{subjectLabel(next.name)} →</a>}</p>
 </Base>
-<script>import "../../../scripts/reader.ts";</script>
+<script>import "../../../scripts/reader.ts"; import "../../../scripts/toc.ts";</script>

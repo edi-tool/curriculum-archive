@@ -8,7 +8,7 @@ const to = (p: number) => `${d.url}#page=${p}`;
 <Base title="次の改訂" description="次の学習指導要領に向けた2026年12月の答申を、テーマ・キーワード・教科から該当ページで開けます。">
   <h1>次の改訂</h1>
   <p class="lead">次の学習指導要領はまだ告示されていません。いま読めるのは、{jdate(d.date)}に中央教育審議会が出した答申です。{d.pages}ページあるので、気になる言葉から該当のページを開けるようにしました。</p>
-  <p><a class="btn primary" href={d.summary_url}>5ページの概要を読む ↗</a>　<a class="btn" href={d.url}>答申を最初から読む ↗</a></p>
+  <p class="btns"><a class="btn primary" href={d.summary_url}>5ページの概要を読む ↗</a><a class="btn" href={d.url}>答申を最初から読む ↗</a></p>
   <p class="muted">リンク先は文部科学省のPDFです。大きいファイルなので、開くまで時間がかかることがあります。ページを指定して開けない閲覧ソフトでは、数字のページへ進んでください。</p>
   <h2>テーマから</h2>
   <div class="themes">{d.themes.map((t, i) => <section class="card" id={`t${i + 1}`}><h3>{t.title}</h3><p>{t.lead}</p><ul class="examples">{t.items.map((x) => <li><a class="pill" href={to(x.page)}>{x.word}<span class="n">{x.page}ページ</span></a></li>)}</ul></section>)}</div>

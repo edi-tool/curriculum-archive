@@ -25,10 +25,11 @@ const pdf = (p: number) => `${b.url}#page=${p}`;
   <p class="muted path"><a href={href("/commentary/")}>解説</a> › <a href={href(`/commentary/${b.id}/`)}>{b.school} {b.name}</a>{up.map((h) => ` › ${h}`)}</p>
   <h1>{heads.map((i) => <span id={`b${i}`}></span>)}{full}</h1>
   {b.formula && <p class="note">分数や式は、抜けたり形が崩れたりしていることがあります。式を確かめるときは、ページ番号から文部科学省のPDFを開いてください。</p>}
+  <div class="readbar narrow"><button type="button" class="btn small tocbtn" popovertarget="toc">目次・ほかの節</button></div>
   <div class="reader">
-    <div class="toc">
-      {toc.length > 1 && <details open><summary>この節の目次</summary><ol>{toc.map(({ x, i }) => <li><a class={`l${Math.min(x[2] - 4, 2)}`} href={`#b${i}`}>{x[3]}</a></li>)}</ol></details>}
-      <details><summary>ほかの節</summary><ol>{b.sections.map((o) => <li><a href={href(`/commentary/${b.id}/${o.n}/`)} aria-current={o.n === s.n ? "page" : undefined}>{o.h.slice(-2).join(" › ")}</a></li>)}</ol></details>
+    <div class="toc" id="toc" popover>
+      {toc.length > 1 && <details class="t-here" open><summary>この節の目次</summary><ol>{toc.map(({ x, i }) => <li><a class={`l${Math.min(x[2] - 4, 2)}`} href={`#b${i}`}>{x[3]}</a></li>)}</ol></details>}
+      <details class="t-other"><summary>ほかの節</summary><ol>{b.sections.map((o) => <li><a href={href(`/commentary/${b.id}/${o.n}/`)} aria-current={o.n === s.n ? "page" : undefined}>{o.h.slice(-2).join(" › ")}</a></li>)}</ol></details>
     </div>
     <article id="kaisetsu" class="kaisetsu" data-name={`${b.school}学習指導要領解説 ${b.name}`} data-url={b.url}>
       {runs.map((r) => {
@@ -45,4 +46,4 @@ const pdf = (p: number) => `${b.url}#page=${p}`;
   <p class="switch">{prev && <a class="btn" href={href(`/commentary/${b.id}/${prev.n}/`)}>← {prev.h.at(-1)}</a>}{next && <a class="btn" href={href(`/commentary/${b.id}/${next.n}/`)}>{next.h.at(-1)} →</a>}</p>
   <p class="muted">枠の中は、解説が引いている学習指導要領の文です。出典：<a href={b.url}>文部科学省「{b.school}学習指導要領解説　{b.name}」（PDF）</a>を加工。図・写真・表は載せていません。</p>
 </Base>
-<script>import "../../../scripts/kaisetsu.ts";</script>
+<script>import "../../../scripts/kaisetsu.ts"; import "../../../scripts/toc.ts";</script>
