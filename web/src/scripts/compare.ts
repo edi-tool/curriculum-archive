@@ -1,13 +1,12 @@
 import { sides } from "../lib/diff.ts";
 import type { Edition, Pair, Section } from "../lib/types.ts";
-import { shortPath, subjectLabel } from "../lib/labels.ts";
+import { isPartial, NOW, shortPath, subjectLabel } from "../lib/labels.ts";
 import { normalize, terms } from "../lib/normalize.ts";
 import { $, base, el, getJSON } from "./util.ts";
 
 type Kind = "same" | "similar" | "added" | "removed";
 type RowT = [number | null, number | null, Kind, number];
-const LABEL: Record<Kind, string> = { same: "同じ", similar: "変わった", added: "新しい版だけ", removed: "前の版だけ" };
-const school = $<HTMLSelectElement>("#school"), pairSel = $<HTMLSelectElement>("#pair"), subject = $<HTMLSelectElement>("#subject"), out = $("#rows"), status = $("#status");
+const school = $<HTMLSelectElement>("#school"), oldSel = $<HTMLSelectElement>("#old"), newSel = $<HTMLSelectElement>("#new"), subject = $<HTMLSelectElement>("#subject"), out = $("#rows"), status = $("#status");
 const only = $<HTMLInputElement>("#only");
 const pairs = await getJSON<Pair[]>("compare/index.json");
 const eds = new Map((await getJSON<Edition[]>("editions.json")).map((e) => [e.id, e]));
@@ -19,23 +18,29 @@ const show = new Set<Kind>(wanted.length ? wanted : KINDS.slice(0, 3));
 only.value = params.get("find") ?? "";
 
 const option = (v: string, t: string) => el("option", { value: v }, t);
-const y = (id: string) => { const m = id.match(/-(\d{4})-(.+)$/)!; return `${eds.get(id)!.date.slice(0, 4)}年${m[1] === m[2] ? "" : "一部改正"}`; };
-const pair = () => pairs.find((p) => p.id === pairSel.value)!;
-function fillPairs(want?: string) {
-  const ps = pairs.filter((p) => p.school === school.value);
-  // 全面改訂どうしの比較を先頭に置く
-  const major = (p: Pair) => (y(p.from).includes("一部") || y(p.to).includes("一部") ? 1 : 0);
-  const at = (id: string) => Date.parse(eds.get(id)!.date), gap = (p: Pair) => at(p.to) - at(p.from);
-  // 続けて行われた改訂を新しい順に、その後に離れた改訂どうしを置く
-  const near = (p: Pair) => (gap(p) > 13 * 365 * 864e5 ? 1 : 0);
-  ps.sort((a, b) => major(a) - major(b) || near(a) - near(b) || at(b.to) - at(a.to) || gap(a) - gap(b));
-  pairSel.replaceChildren(...ps.map((p) => option(p.id, `${y(p.from)} → ${y(p.to)}`)));
-  if (want && ps.some((p) => p.id === want)) pairSel.value = want;
+const at = (id: string) => eds.get(id)!.date;
+/** 「2008年」。同じ年に一部改正が重なるときは月までつける。 */
+const y = (id: string) => { const e = eds.get(id)!, year = e.date.slice(0, 4); return [...eds.values()].some((x) => x !== e && x.has_text && x.school === e.school && x.date.startsWith(year)) ? `${year}年${Number(e.date.slice(5, 7))}月` : `${year}年`; };
+const LABEL = (k: Kind, p: Pair) => ({ same: "同じ", similar: "変わった", added: `${y(p.to)}だけ`, removed: `${y(p.from)}だけ` })[k];
+const pair = () => pairs.find((p) => p.from === oldSel.value && p.to === newSel.value)!;
+/** 学校の版を新しい順に並べる。学校を変えたときは、選んでいた年にいちばん近い版を引き継ぐ。 */
+function fillYears(from?: string, to?: string) {
+  const es = [...eds.values()].filter((e) => e.has_text && e.school === school.value).sort((a, b) => b.date.localeCompare(a.date));
+  const near = (date: string, not?: string) => es.filter((e) => e.id !== not).sort((a, b) => Number(isPartial(a)) - Number(isPartial(b)) || Math.abs(Date.parse(a.date) - Date.parse(date)) - Math.abs(Date.parse(b.date) - Date.parse(date)))[0]!.id;
+  const major = es.filter((e) => !isPartial(e)), dates = [from ? at(from) : major[1]!.date, to ? at(to) : major[0]!.date] as const;
+  for (const s of [oldSel, newSel]) s.replaceChildren(...es.map((e) => option(e.id, y(e.id) + (isPartial(e) ? "（一部改正）" : e.group === NOW ? "（いま）" : ""))));
+  const has = (id?: string) => es.some((e) => e.id === id);
+  const n = has(to) ? to! : near(dates[1]), o = has(from) ? from! : near(dates[0], n);
+  setYears(o, n);
 }
+/** 古い年が必ず左に来るようにする。 */
+function setYears(a: string, b: string) { [oldSel.value, newSel.value] = at(a) <= at(b) ? [a, b] : [b, a]; [oldSel.dataset.was, newSel.dataset.was] = [oldSel.value, newSel.value]; }
+/** 同じ年を選んだら、もう一方には、いままで選んでいた年を入れる。 */
+const pickYear = (me: HTMLSelectElement, other: HTMLSelectElement) => setYears(me.value, me.value === other.value ? me.dataset.was! : other.value);
 let subjects: Pair["subjects"] = [];
 function fillSubjects(want?: string) {
   const ss = subjects = pair().subjects;
-  subject.replaceChildren(...ss.map((s) => option(s.slug, subjectLabel(s.name) + (!s.left ? "（新しい版だけ）" : !s.right ? "（前の版だけ）" : ""))));
+  subject.replaceChildren(...ss.map((s) => option(s.slug, subjectLabel(s.name) + (!s.left ? `（${y(pair().to)}だけ）` : !s.right ? `（${y(pair().from)}だけ）` : ""))));
   const hit = want && ss.find((s) => s.name === want || s.old_name === want || s.slug === want || s.left === want || s.right === want);
   // 指定がなければ、文言の変更が最も多い教科を見せる
   const first = [...ss].sort((a, b) => b.n.similar - a.n.similar)[0];
@@ -52,16 +57,16 @@ function start() {
     const slug = slugOf(code);
     const cands = pairs.filter((x) => x.subjects.some((s) => s.left === slug || s.right === slug) && (!ed || x.from === ed || x.to === ed))
       .sort((a, b) => span(a) - span(b));
-    p = cands.find((x) => !y(x.from).includes("一部") && !y(x.to).includes("一部")) ?? cands[0];
+    p = cands.find((x) => !isPartial(eds.get(x.from)!) && !isPartial(eds.get(x.to)!)) ?? cands[0];
   }
   school.value = (p ?? pairs.find((x) => x.school === "小学校")!).school;
-  fillPairs(p?.id);
+  fillYears(p?.from, p?.to);
   fillSubjects(params.get("subject") ?? (code ? slugOf(code) : undefined));
   draw();
 }
 
-function cell(s: Section | undefined, ed: string, slug: string | null, side: "前" | "新", body: (Node | string)[]) {
-  if (!s) return el("div", { class: "cell none" }, el("span", { class: "side" }, side), side === "前" ? "前の版には、似た文が見つかりません" : "新しい版には、似た文が見つかりません");
+function cell(s: Section | undefined, ed: string, slug: string | null, side: string, body: (Node | string)[]) {
+  if (!s) return el("div", { class: "cell none" }, el("span", { class: "side" }, side), `${side}の版には、似た文が見つかりません`);
   const depthPath = shortPath(s.p ?? "");
   return el("div", { class: "cell" }, el("span", { class: "side" }, side),
     el("a", { class: "crumbs", href: `${base}/document/${ed}/${slug}/#c${s.c}`, title: "この版の本文で開く" }, [depthPath, s.g && `${s.g}年`].filter(Boolean).join("　") || "本文で開く"),
@@ -83,10 +88,10 @@ async function draw() {
     s.right ? getJSON<typeof empty>(`text/${p.to}/${s.right}.json`) : empty,
     getJSON<{ rows: RowT[] }>(`compare/${p.id}/${s.slug}.json`)]);
   if (my !== token) return;
-  $("#h-old").textContent = `前の版　${eds.get(p.from)!.name}`;
-  $("#h-new").textContent = `新しい版　${eds.get(p.to)!.name}`;
+  $("#h-old").textContent = `${y(p.from)}の版`;
+  $("#h-new").textContent = `${y(p.to)}の版`;
   $("#counts").replaceChildren(...KINDS.map((k) => {
-    const b = el("button", { type: "button", class: `chip kind ${k}`, "aria-pressed": String(show.has(k)), "data-k": k }, LABEL[k], el("span", { class: "n" }, String(s.n[k])));
+    const b = el("button", { type: "button", class: `chip kind ${k}`, "aria-pressed": String(show.has(k)), "data-k": k }, LABEL(k, p), el("span", { class: "n" }, String(s.n[k])));
     b.onclick = () => { if (show.has(k)) { if (show.size === 1) return; show.delete(k); } else show.add(k); draw().then(() => $(`[data-k="${k}"]`).focus()); };
     return b;
   }));
@@ -106,8 +111,8 @@ async function draw() {
       rt = ro.map((o) => (o[0] === "+" ? el("ins", {}, o[1]) : o[1]));
     }
     const row = el("section", { class: `row ${kind}${focus ? " focus" : ""}` },
-      el("div", { class: "row-kind" }, el("span", { class: `tag ${kind}` }, LABEL[kind]), kind === "similar" && el("span", { class: "score" }, `似ている度合い ${Math.round(score * 100)}%`)),
-      cell(a, p.from, s.left, "前", lt), cell(b, p.to, s.right, "新", rt));
+      el("div", { class: "row-kind" }, el("span", { class: `tag ${kind}` }, LABEL(kind, p)), kind === "similar" && el("span", { class: "score" }, `似ている度合い ${Math.round(score * 100)}%`)),
+      cell(a, p.from, s.left, y(p.from), lt), cell(b, p.to, s.right, y(p.to), rt));
     if (focus) target = row;
     frag.append(row);
   }
@@ -117,8 +122,9 @@ async function draw() {
   target?.scrollIntoView({ block: "center" });
 }
 const change = (f: () => void) => () => { const name = subjects.find((s) => s.slug === subject.value)?.name; focusCode = ""; f(); fillSubjects(name); draw(); };
-school.onchange = change(() => fillPairs());
-pairSel.onchange = change(() => {});
+school.onchange = change(() => fillYears(oldSel.value, newSel.value));
+oldSel.onchange = change(() => pickYear(oldSel, newSel));
+newSel.onchange = change(() => pickYear(newSel, oldSel));
 subject.onchange = () => { focusCode = ""; draw(); };
 let timer = 0;
 only.oninput = (e) => { if ((e as InputEvent).isComposing) return; clearTimeout(timer); timer = window.setTimeout(draw, 200); };

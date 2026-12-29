@@ -69,11 +69,8 @@ def compare_key(area: dict, target_names: set) -> tuple[str, str]:
 
 
 def version_pairs(eds: list[dict]) -> list[tuple[dict, dict]]:
-    """比べる組。全面改訂どうしは総当たり、一部改正は前後の版とだけ組にする。"""
-    major = [e for e in eds if e["major"]]
-    pairs = {(a["id"], b["id"]): (a, b) for a, b in combinations(major, 2)}
-    pairs |= {(a["id"], b["id"]): (a, b) for a, b in zip(eds, eds[1:])}
-    return list(pairs.values())
+    """比べる組。どの2つの年も選べるように、本文のある版を総当たりで組にする（古い版が先）。"""
+    return list(combinations(eds, 2))
 
 
 def build() -> dict:

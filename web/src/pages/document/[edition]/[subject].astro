@@ -28,7 +28,7 @@ const label = subjectLabel(s.name);
   {e.erid_format === "text" && <p class="note">保存テキストに誤字が残っています。引用するときは官報などの原本を確認してください。</p>}
   {e.erid_format === "html" && <p class="note">国立教育政策研究所のデータをもとに掲載しています。画像は<a href={e.source!}>保存版</a>を参照してください。引用するときは官報などの原本を確認してください。</p>}
   <p class="muted">項目の右の「⋯」を押すと、{books.length > 0 && "解説、"}改訂での移り変わり、引用、控えなどを選べます。</p>
-  <p class="switch">{others.length > 1 && <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>前の版と並べてくらべる</a>}{books.map((b) => <a class="btn small" href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
+  <p class="switch">{others.length > 1 && <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>ほかの年とくらべる</a>}{books.map((b) => <a class="btn small" href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
   <div class="readbar">
     {grades.length > 1 && <div class="seg" id="grades" role="group" aria-label="学年"><button type="button" data-grade="" aria-pressed="true">全学年</button>{grades.map((g) => <button type="button" data-grade={g} aria-pressed="false">{g}年</button>)}</div>}
     <form id="find" class="find" role="search" hidden><input type="search" aria-label={`${label}の中を探す`} placeholder="この教科の中を探す" autocomplete="off" /><span id="find-n" role="status"></span><button type="button" id="find-prev" aria-label="前の場所へ">↑</button><button type="submit" aria-label="次の場所へ">↓</button></form>
@@ -45,7 +45,7 @@ const label = subjectLabel(s.name);
   <div id="tools" hidden>
     <span id="t-commentary"></span>
     <a class="btn" id="t-history" href="#">移り変わり</a>
-    <a class="btn" id="t-compare" href="#">前の版と並べる</a>
+    <a class="btn" id="t-compare" href="#">ほかの年とくらべる</a>
     <button class="btn" id="t-note" type="button"></button>
     <button class="btn" id="t-cite" type="button">出典つきでコピー</button>
     <button class="btn" id="t-link" type="button">リンクをコピー</button>

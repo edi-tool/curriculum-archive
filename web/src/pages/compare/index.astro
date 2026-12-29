@@ -1,17 +1,16 @@
 ---
 import Base from "../../layouts/Base.astro";
 ---
-<Base title="改訂をくらべる" description="学習指導要領の改訂の前と後を左右に並べ、変わった言葉に色をつけて見られます。">
-  <h1>改訂をくらべる</h1>
-  <p class="lead">学校・改訂・教科を選ぶと、前の版（左）と新しい版（右）が並びます。消えた言葉は赤、加わった言葉は青です。下の「変わった」「同じ」などを押すと、見せるものを選べます。</p>
+<Base title="2つの年をくらべる" description="学習指導要領の2つの年の版を選んで左右に並べ、変わった言葉に色をつけて見られます。">
+  <h1>2つの年をくらべる</h1>
+  <p class="lead">学校と教科、くらべたい2つの年を選んでください。消えた言葉は赤、加わった言葉は青で示します。</p>
   <div class="controls">
     <label>学校<select id="school"></select></label>
-    <label>どの改訂<select id="pair"></select></label>
     <label>教科<select id="subject"></select></label>
-    <label>言葉でしぼる<input type="search" id="only" autocomplete="off" placeholder="例：活動" /></label>
+    <div class="two" role="group" aria-label="くらべる2つの年"><label>古い年<select id="old"></select></label><span aria-hidden="true">→</span><label>新しい年<select id="new"></select></label></div>
   </div>
-  <div id="counts" class="chips" role="group" aria-label="見せるもの"></div>
-  <p class="muted">左右の組は、文字の並びが似ているものを機械で選んだ候補です。まとめられたり分かれたりした項目は、うまく並ばないことがあります。1989年の版には、図表や記号を省いたものがあります。</p>
+  <div class="filters"><div id="counts" class="chips" role="group" aria-label="見せるもの"></div><input type="search" id="only" autocomplete="off" aria-label="言葉でしぼる" placeholder="言葉でしぼる" /></div>
+  <p class="muted">左右の組は、文字の並びが似ているものを機械で選んだ候補です。まとめられたり分かれたりした項目は、うまく並ばないことがあります。離れた年どうしほど、組が見つかりにくくなります。1989年の版には、図表や記号を省いたものがあります。</p>
   <p id="status" role="status"></p>
   <div class="cols"><span></span><span id="h-old"></span><span id="h-new"></span></div>
   <div id="rows"></div>

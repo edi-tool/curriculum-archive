@@ -146,10 +146,10 @@ def test_grade_heading():
     assert historical.grade("第1学年") == "1" and historical.grade("第1学年の目標") == ""
 
 
-def test_version_pairs_cover_all_major_revisions():
-    e = lambda i, major=True: {"id": i, "major": major}
-    ids = {(a["id"], b["id"]) for a, b in release.version_pairs([e("a"), e("b"), e("b2", False), e("c")])}
-    assert ids == {("a", "b"), ("a", "c"), ("b", "c"), ("b", "b2"), ("b2", "c")}
+def test_version_pairs_cover_every_two_editions():
+    """「くらべる」で好きな2つの年を選べるように、一部改正もふくめて総当たりにする。"""
+    ids = [(a["id"], b["id"]) for a, b in release.version_pairs([{"id": i} for i in ("a", "b", "b2", "c")])]
+    assert ids == [("a", "b"), ("a", "b2"), ("a", "c"), ("b", "b2"), ("b", "c"), ("b2", "c")]
 
 
 def test_next_revision_index_holds_headings_only():

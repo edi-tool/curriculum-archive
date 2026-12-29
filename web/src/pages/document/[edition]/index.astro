@@ -3,10 +3,13 @@ import Base from "../../../layouts/Base.astro";
 import Years from "../../../layouts/Years.astro";
 import Subjects from "../../../layouts/Subjects.astro";
 import { editionLabel, editions, href, jdate, pairs } from "../../../lib/data.ts";
+import { isPartial } from "../../../lib/labels.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).map((e) => ({ params: { edition: e.id }, props: { e } }));
 const { e } = Astro.props;
 const others = editions.filter((x) => x.school === e.school && x.has_text);
-const cmp = pairs.filter((p) => p.from === e.id || p.to === e.id);
+// ひとつ前の全面改訂とくらべる。最初の版は、次の版とくらべる
+const full = others.filter((x) => !isPartial(x) && x.id !== e.id), mate = full.filter((x) => x.date < e.date).at(-1) ?? full[0];
+const cmp = mate && pairs.find((p) => [p.from, p.to].includes(e.id) && [p.from, p.to].includes(mate.id));
 ---
 <Base title={e.name} description={`${e.name}の本文を教科ごとに読めます。全${e.sections}項目。`}>
   <p class="muted path"><a href={href("/")}>トップ</a></p>
@@ -16,7 +19,7 @@ const cmp = pairs.filter((p) => p.from === e.id || p.to === e.id);
   <h2>教科を選ぶ</h2>
   <Subjects e={e} />
   <h2>この版について</h2>
-  <div class="table"><table><tbody>
+  <div class="table"><table class="facts"><tbody>
     <tr><th>正式な名前</th><td>{e.name}</td></tr>
     <tr><th>告示日</th><td>{jdate(e.date)}</td></tr>
     {e.start && <tr><th>施行日</th><td>{jdate(e.start)}</td></tr>}
@@ -24,5 +27,5 @@ const cmp = pairs.filter((p) => p.from === e.id || p.to === e.id);
     <tr><th>原典</th><td>{e.urls.map((u) => <><a href={u}>{e.erid_format ? "国立国会図書館WARPの保存版" : "文部科学省の掲載ページ"}</a>　</>)}{e.ndl && <a href={e.ndl}>国立国会図書館の書誌</a>}</td></tr>
     <tr><th>本文の出所</th><td>{e.erid_format ? <>国立教育政策研究所の学習指導要領データベースの保存版から、告示本文を掲載しています。{e.erid_format === "text" ? "保存テキストに誤字が残っています。引用するときは官報などの原本を確認してください。" : "画像と別冊付録は保存版を参照してください。引用するときは官報などの原本を確認してください。"}</> : e.source ? <><a href={e.source}>文部科学省ウェブサイトの旧学習指導要領</a>を、項目ごとに区切って掲載しています。文字は変えていません。数式の画像は載せていません。</> : <>文部科学省「学習指導要領コードのコード表（全体版）」を基にした<a href={e.uri}>学習指導要領LOD</a>（CC BY 4.0）。項目の並びと文言はLODのままで、画面用に整えています。</>}</td></tr>
   </tbody></table></div>
-  {cmp.length > 0 && <><h2>ほかの年の版とくらべる</h2><ul class="subjects">{cmp.map((p) => { const o = editions.find((x) => x.id === (p.from === e.id ? p.to : p.from))!; return <li><a class="btn" href={href(`/compare/?pair=${p.id}`)}>{editionLabel(o)}とくらべる</a></li>; })}</ul></>}
+  {cmp && <p class="switch"><a class="btn" href={href(`/compare/?pair=${cmp.id}`)}>ほかの年の版とくらべる</a></p>}
 </Base>
