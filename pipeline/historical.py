@@ -298,19 +298,19 @@ def convert(e: dict, roots: set[str]) -> dict:
 
 
 def import_all() -> dict[str, tuple[int, int]]:
-    es = editions()
+    es = [e for e in editions() if "page" in e]
     roots = {e["page"] for e in es}
     first = [k for e in es for k in [e["page"]]]
     with ThreadPoolExecutor(3) as ex:  # 相手のサーバーに負担をかけない並列数
         while first:
             first = [c for cs in ex.map(lambda k: children(k, roots), first) for c in cs]
+    return {e["id"]: write_edition(convert(e, roots)) for e in es}
+
+
+def write_edition(d: dict) -> tuple[int, int]:
     DATA.mkdir(parents=True, exist_ok=True)
-    done = {}
-    for e in es:
-        d = convert(e, roots)
-        head = json.dumps({k: v for k, v in d.items() if k != "subjects"}, ensure_ascii=False)[:-1]
-        subs = ",\n".join(json.dumps({"slug": s["slug"], "name": s["name"]}, ensure_ascii=False)[:-1] + ', "sections": [\n'
-                          + ",\n".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in s["sections"]) + "\n]}" for s in d["subjects"])
-        (DATA / f"{e['id']}.json").write_text(f'{head}, "subjects": [\n{subs}\n]}}\n', "utf-8", newline="\n")
-        done[e["id"]] = (len(d["subjects"]), sum(len(s["sections"]) for s in d["subjects"]))
-    return done
+    head = json.dumps({k: v for k, v in d.items() if k != "subjects"}, ensure_ascii=False)[:-1]
+    subs = ",\n".join(json.dumps({"slug": s["slug"], "name": s["name"]}, ensure_ascii=False)[:-1] + ', "sections": [\n'
+                      + ",\n".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in s["sections"]) + "\n]}" for s in d["subjects"])
+    (DATA / f"{d['id']}.json").write_text(f'{head}, "subjects": [\n{subs}\n]}}\n', "utf-8", newline="\n")
+    return len(d["subjects"]), sum(len(s["sections"]) for s in d["subjects"])

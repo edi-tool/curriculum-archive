@@ -108,6 +108,8 @@ def build() -> dict:
         if e["id"] in old:
             decisions[e["id"]] = gate.require_text(old[e["id"]]["asset"])   # 旧版も資料ごとに承認を確かめる
             h = historical.load(e["id"])
+            if "erid" in old[e["id"]]:
+                e |= {"erid_asset": old[e["id"]]["asset"], "erid_format": old[e["id"]]["erid"]}
             e |= {"has_text": True, "sections": sum(len(s["sections"]) for s in h["subjects"]), "abridged": h["abridged"], "source": h["source"],
                   "urls": [h["source"]], "subjects": [{"slug": s["slug"], "name": s["name"], "count": len(s["sections"])} for s in h["subjects"]]}
             per_edition[e["id"]] = {}

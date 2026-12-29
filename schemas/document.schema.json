@@ -113,7 +113,8 @@
     "publication": {
       "enum": [
         "link_only",
-        "pending_review"
+        "pending_review",
+        "text_published"
       ]
     },
     "rights_basis": {

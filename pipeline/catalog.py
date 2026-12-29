@@ -64,13 +64,15 @@ def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
     """(資料目録, 外部サービス一覧) を返す。版の情報はLODの既存の対応から引き継ぐ。"""
     by_ag = {a: e for e in editions for a in e["erid_ids"]}
     by_url = {e["source"]: e for e in editions if e.get("source")}
+    by_record = {e["erid_asset"]: e for e in editions if e.get("erid_asset")}
     docs, services, matched = [], [], set()
     for r in load_seed():
         if r["type"] == "dataset_or_service":
             services.append({k: r[k] for k in ("record_id", "title", "source_url", "terms_url", "rights_basis", "priority")})
             continue
         ag = _AG.search(r["missing"])
-        ed = by_ag.get(ag.group()) if ag else by_url.get(r["source_url"])
+        imported = by_record.get(r["record_id"])
+        ed = imported or (by_ag.get(ag.group()) if ag else by_url.get(r["source_url"]))
         if ed:
             matched.add(ed["id"])
         year = int(ed["date"][:4]) if ed else last_year(r["year"])
@@ -88,6 +90,13 @@ def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
             "gazette": ed["gazette"] if ed else None, "ndl": ed["ndl"] if ed else None,
             "origin": "seed",
         })
+        if imported:
+            docs[-1] |= {
+                "url": imported["source"], "access": "manual_archive",
+                "publication": "text_published", "checked_on": "2026-12-29",
+                "rights_basis": "告示本文（著作権法第13条第2号）",
+                "missing": "国立教育政策研究所の旧データベースを国立国会図書館WARPで保存した版。",
+            }
     for ed in editions:  # 台帳に無い版(一部改正など)はLODの書誌から補う
         if ed["id"] in matched:
             continue
