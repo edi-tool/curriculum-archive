@@ -334,6 +334,20 @@ def test_commentary_links_by_text_not_by_page():
     assert commentary.link(book, secs, items) == {"A": (2, 1)}
 
 
+def test_commentary_link_reads_the_whole_sentence_and_its_place():
+    book = {"subjects": ["x"]}
+    q = lambda *ts: [[1, "q", 0, t] for t in ts]
+    secs = [{"n": 1, "h": ["1　地理的分野"], "b": q("（2）内容のＡについては，次のとおり取り扱うものとする。")},
+            {"n": 2, "h": ["2　歴史的分野"], "b": q("ア　交通や通信の発達に着目して，地域の結び付きの変化を考えること。", "（1）独唱や合唱の表現　（2）様々な形態のアンサンブル")},
+            {"n": 3, "h": ["指導計画の作成"], "b": q("（1）教材は，第２の各学年の目標及び内容に示す資質・能力を養うこと。")}]
+    history = "第2章 / 〔歴史的分野〕 / 3"
+    items = {"x": [{"c": "A", "t": "第２　各学年の目標及び内容"}, {"c": "B", "t": "ア　交通や通信の発達に着目して，地域の結び付きの変化を考えること。", "p": history},
+                   {"c": "C", "t": "(2) 内容のＡについては，次のとおり取り扱うものとする。", "p": history},
+                   {"c": "D", "t": "イ　交通や通信の発達に着目して，地域の結び付きの変化を資料から読み取り，その理由を年表にまとめること。", "p": history},
+                   {"c": "E", "t": "(2) 様々な形態のアンサンブル"}]}
+    assert commentary.link(book, secs, items) == {"B": (2, 0), "E": (2, 1)}
+
+
 def test_commentary_download_rejects_other_hosts():
     with pytest.raises(ValueError):
         commentary.download({"id": "x", "url": "https://erid.nier.go.jp/files/x.pdf", "sha256": ""})

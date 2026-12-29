@@ -13,6 +13,7 @@ import unicodedata
 import urllib.request
 from bisect import bisect_right
 from collections import Counter
+from difflib import SequenceMatcher
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -342,41 +343,120 @@ def bare(text: str) -> str:
     return normalize(re.sub(r"^[　 ]*(?:第[0-9０-９]+(?=[　 ])|" + _ENUM[3:], "", text.strip().split("\n")[-1]))
 
 
+_GRADE = re.compile(r"第([1-9])学年")
+_FIELD = re.compile(r"(地理|歴史|公民|体育|保健|技術|家庭)的?分野")
+_NUMBER = re.compile(r"(?:第?[0-9]*[章節款編]?|[ア-ンa-z])(?:目標|内容)?")   # 正規化したあとの、文の前の番号と題
+_COURSE = re.compile(r"第2款 / 第[0-9]+( / .*)?$")
+_ITEMS = re.compile(r"[　 ]+(?=[（(][0-9０-９]{1,2}[　 ]*[）)]|・)")
+NEAR = 0.8        # 文どうしの近さの下限
+SKIP = 4.0        # 結ばずにおくことの重さ。遠くへ飛ぶ・戻るより軽くなければ結ばない
+
+
+def _context(heads: list[str], pattern: re.Pattern) -> set[str]:
+    """見出しのうち、いちばん内側で学年（分野）に触れているものを読む。"""
+    for h in reversed(heads):
+        if found := pattern.findall(unicodedata.normalize("NFKC", h).replace(" ", "")):
+            return set(found)
+    return set()
+
+
+def _candidates(items: list[dict], secs: list[dict]) -> list[list[tuple[int, float, int, int, bool]]]:
+    """項目ごとの、文が一致する箇所 [(位置, 近さ, 節, 番目, 学年などが合うと確かめたか)]。
+
+    枠や見出しの先頭から始まり、文の全体が近く、学年・分野・科目が食いちがわないものだけを残す。
+    """
+    names, now = [], ""   # 高校の科目。「第2款 / 第1」の題が科目名で、続く項目はその科目のもの
+    for item in items:
+        if m := _COURSE.search(item.get("p", "")):
+            now = bare(item["t"]) if not m.group(1) else now
+        else:
+            now = ""
+        names.append(now)
+    courses = {n for n in names if n}
+    text, blocks = "", []
+    for s in secs:
+        inner: list[str] = []
+        course = {bare(re.sub(r"^第[　 ]*[0-9０-９]+[　 ]*節", "", h)) for h in s["h"]} & courses
+        for i, b in enumerate(s["b"]):
+            if b[1] == "h" and len(b[3]) <= 24:   # 長いものは、見出しの形で引いた項目の文
+                inner.append(b[3])
+            if b[1] in "qh":
+                heads = [*s["h"], *inner]
+                for piece in _ITEMS.split(b[3]):   # 「（1）独唱　（2）合唱」のように、1行に並べたものは分ける
+                    whole = normalize(piece)
+                    blocks.append((len(text), len(whole), s["n"], i, _context(heads, _GRADE), _context(heads, _FIELD), course))
+                    text += whole
+    starts = [b[0] for b in blocks]
+    out = []
+    for item, name in zip(items, names):
+        full, found = bare(item["t"]), []
+        key = full[:24]
+        grades = set(_GRADE.findall(unicodedata.normalize("NFKC", "".join(f"第{g}学年" for g in item.get("g", "").split("・") if g))))
+        fields = _context(item.get("p", "").split(" / "), _FIELD)
+        pos = text.find(key) if len(key) >= 9 else -1
+        while pos >= 0:
+            start, length, n, i, g, f, course = blocks[bisect_right(starts, pos) - 1]
+            near = SequenceMatcher(None, full[:400], text[pos:pos + len(full[:400])], autojunk=False).ratio()
+            quoted = text[pos:start + length]   # 前半の文だけを枠で引いていることもある
+            if near < NEAR and 40 <= len(quoted) < len(full) and SequenceMatcher(None, full[:len(quoted)], quoted, autojunk=False).ratio() >= 0.95:
+                near = NEAR
+            fits = _NUMBER.fullmatch(text[start:pos]) and near >= NEAR
+            if len(full) < 24:   # 短いものは見出しなので、相手もそこで終わっていること。「第1学年の目標と内容」はよい
+                fits = fits and re.fullmatch(r"(?:の(?:目標|内容).{0,6})?", text[pos + len(full):start + length])
+            if fits and not (g and grades and not g & grades) and not (f and fields and not f & fields) and not (course and name and name not in course):
+                found.append((pos, near, n, i, bool(g & grades or f & fields or name in course)))
+            pos = text.find(key, pos + 1)
+        out.append(found)
+    return out
+
+
+def _route(found: list[list[tuple[int, float, int, int, bool]]]) -> list[tuple[int, float, int, int, bool] | None]:
+    """項目と解説はほぼ同じ順に並ぶ。前から順にたどり、行き来がいちばん少ない組み合わせを選ぶ。"""
+    best: list[tuple[float, int, tuple]] = [(0.0, 0, ())]   # (重さ, 最後の位置, 選んだもの)
+    for cands in found:
+        step = [(cost + (SKIP if cands else 0), at, (picked, None)) for cost, at, picked in best]
+        for c in cands:
+            move = lambda at: min((c[0] - at) / 20000, 2.0) if c[0] >= at else 1.0 + min((at - c[0]) / 20000, 2.0)
+            step.append(min(((cost + move(at) + (1 - c[1]) * 5, c[0], (picked, c)) for cost, at, picked in best), key=lambda x: x[0]))
+        kept: dict[int, tuple[float, int, tuple]] = {}
+        for x in sorted(step, key=lambda x: x[0]):
+            kept.setdefault(x[1], x)
+        best = list(kept.values())[:60]
+    out, chain = [], best[0][2]
+    while chain:
+        out.append(chain[1])
+        chain = chain[0]
+    return out[::-1]
+
+
 def link(book: dict, secs: list[dict], subjects: dict[str, list[dict]]) -> dict[str, tuple[int, int]]:
-    """{学習指導要領コード: (節の番号, 節の中の何番目か)}。解説が枠で引いた文と書き出し24字が同じものだけを結ぶ。
+    """{学習指導要領コード: (節の番号, 節の中の何番目か)}。解説が枠や見出しで引いた文と、項目の文を照合して結ぶ。
 
     LODが示す解説のページは、差し替え前のPDFや付録を指すものがあり、位置がずれる。そのため文そのもので照合する。
     """
     parts, out = book.get("parts", []), {}
     for si, slug in enumerate(book["subjects"]):
         mine = [s for s in secs if not parts or len(parts) != len(book["subjects"]) or s["h"][:1] == [parts[si]]]
-        text, at = "", []
-        for s in mine:
-            for i, b in enumerate(s["b"]):
-                if b[1] in "qh":
-                    at.append((len(text), s, i))
-                    text += normalize(b[3])
-        starts = [a[0] for a in at]
-        last = 0
-        for item in subjects.get(slug, []):
-            key = bare(item["t"])[:24]
-            if len(key) < 9:
+        items = subjects.get(slug, [])
+        found = _candidates(items, mine)
+        picked = _route(found)
+        texts = [bare(item["t"]) for item in items]
+        same, alike = Counter(texts), Counter(t[:24] for t in texts)
+        # 書き出しが同じ項目がほかにもあるものは、文がほぼ同じでなければ、その項目を引いたとは言えない
+        picked = [c if c and (alike[t[:24]] == 1 or c[1] >= 0.95 or c[1] == NEAR) else None for t, c in zip(texts, picked)]
+        sure = [c[0] if c and same[t] == 1 else None for t, c in zip(texts, picked)]
+        for x, (item, c) in enumerate(zip(items, picked)):
+            if not c:
                 continue
-            hits, pos = [], text.find(key)
-            while pos >= 0:
-                hits.append(pos)
-                pos = text.find(key, pos + 1)
-            if not hits:
-                continue
-            grades = [g for g in item.get("g", "").split("・") if g]
-            same = [h for h in hits if grades and any(f"第{g}学年" in unicodedata.normalize("NFKC", "".join(at[bisect_right(starts, h) - 1][1]["h"])).replace(" ", "") for g in grades)]
-            pool = same or hits
-            at_or_after = next((h for h in pool if h >= last), None)   # 項目と解説はほぼ同じ順に並ぶ
-            if len(pool) > 3 and (at_or_after is None or at_or_after - last > 6000):
-                continue  # 「次のような知識及び技能を身に付けること」のような決まり文句。直前の項目の近くになければ結ばない
-            last = pool[0] if at_or_after is None else at_or_after
-            _, s, i = at[bisect_right(starts, last) - 1]
-            out[item["c"]] = (s["n"], i)
+            if sure[x] is None:   # 「次のような知識を身に付けること」のような決まり文句。場所を確かめられるときだけ結ぶ
+                before = next((p for p in reversed(sure[:x]) if p is not None), None)
+                after = next((p for p in sure[x + 1:] if p is not None), None)
+                far = len(found[x]) > 1 and before is not None and c[0] > before + 6000
+                between = before is not None and before <= c[0] and not far and not (after is not None and before <= after < c[0])
+                first = before is None and after is not None and c[0] <= after <= c[0] + 2000
+                if not between and not first and not (len(found[x]) == 1 and c[4]):   # 同じ学年・分野・科目の中に1か所しかなければよい
+                    continue
+            out[item["c"]] = (c[2], c[3])
     return out
 
 
