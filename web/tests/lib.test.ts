@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { cite } from "../src/lib/cite.ts";
+import { cite, sourceOf } from "../src/lib/cite.ts";
 import { countWord, splitWords, topSubjects, YEARS } from "../src/lib/count.ts";
 import { csv } from "../src/lib/csv.ts";
 import { chainEditions, trace, type MatchRow } from "../src/lib/history.ts";
@@ -150,6 +150,10 @@ test("用例は、言葉を中央にして、うしろの文字の順に並ぶ",
   const f = (text: string) => ({ text, head: "", where: "", path: "" });
   const ls = kwic([f("自然の体験を通して\n学ぶ体験学習"), f("体験する")], ["体験"], 3);
   assert.deepEqual(ls.map((l) => [l.left, l.key, l.right]), [["", "体験", "する"], ["自然の", "体験", "を通し"], [" 学ぶ", "体験", "学習"]].sort((a, b) => a[2]!.localeCompare(b[2]!, "ja")));
+});
+test("控えの書き出しに使う出典は、引用した文だけを除いたもの", () => {
+  const text = "（1）「数」の意味\n出典: と書かれた文", rest = "（小学校学習指導要領 算数）\n出典: 文部科学省\nhttps://example.jp/";
+  assert.equal(sourceOf({ text, cite: `「${text}」${rest}` }), rest);
 });
 test("年度から、その年に使われていた版が分かる", () => {
   const eds = json<Edition[]>("../public/data/editions.json");

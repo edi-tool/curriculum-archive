@@ -1,3 +1,4 @@
+import { sourceOf } from "../lib/cite.ts";
 import { readNotes, writeNotes } from "./notes.ts";
 import { $, base, copy, el, saveCsv } from "./util.ts";
 
@@ -22,6 +23,6 @@ const plain = (id?: string) => readNotes().filter((n) => !id || n.id === id).map
 $("#copy").onclick = (e) => copy(plain(), e.currentTarget as HTMLElement);
 $("#print").onclick = () => print();
 $("#clear").onclick = () => { if (confirm("控えをすべて消しますか。元に戻せません。")) { writeNotes([]); draw(); } };
-$("#csv").onclick = () => saveCsv("学習指導要領_控え", [["資料", "場所", "本文", "メモ", "リンク"], ...readNotes().map((n) => [n.head, n.where, n.text, n.memo, location.origin + base + n.path])]);
-$("#md").onclick = (e) => copy(readNotes().map((n) => `## [${n.head}](${location.origin}${base}${n.path})\n\n${n.where ? `${n.where}\n\n` : ""}${n.text.split("\n").map((l) => `> ${l}`).join("\n")}${n.memo.trim() ? `\n\n${n.memo.trim()}` : ""}`).join("\n\n"), e.currentTarget as HTMLElement);
+$("#csv").onclick = () => saveCsv("学習指導要領_控え", [["資料", "場所", "本文", "メモ", "出典", "リンク"], ...readNotes().map((n) => [n.head, n.where, n.text, n.memo, sourceOf(n), location.origin + base + n.path])]);
+$("#md").onclick = (e) => copy(readNotes().map((n) => `## [${n.head}](${location.origin}${base}${n.path})\n\n${n.where ? `${n.where}\n\n` : ""}${n.text.split("\n").map((l) => `> ${l}`).join("\n")}\n\n${sourceOf(n).replace(/\n/g, "  \n")}${n.memo.trim() ? `\n\n${n.memo.trim()}` : ""}`).join("\n\n"), e.currentTarget as HTMLElement);
 draw();

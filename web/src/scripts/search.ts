@@ -2,7 +2,7 @@ import { normalize, ranges } from "../lib/normalize.ts";
 import { cite } from "../lib/cite.ts";
 import { YEARS } from "../lib/count.ts";
 import { ERAS, NOW, SCHOOLS, schoolName, shortPath, subjectLabel } from "../lib/labels.ts";
-import { kwic, type Found } from "../lib/kwic.ts";
+import { kwic, type Found, type Line } from "../lib/kwic.ts";
 import { excluded, groups, isCode, matchParas, matchRows, toParas, type Para, type Row } from "../lib/match.ts";
 import { officialWords } from "../lib/words.ts";
 import type { Block, Commentary, Doc, Edition, Meta, Next } from "../lib/types.ts";
@@ -192,8 +192,8 @@ function paraCard(p: Para, ts: string[]) {
 }
 const rowFound = (r: Row): Found => { const e = eds.get(r.editions.at(-1)!)!; return { text: r.text.trim(), head: `${label(e)} ${e.school} ${subjectLabel(r.subject[2])}${r.grade && ` ${r.grade}年`}`, where: shortPath(r.path), path: `/document/${e.id}/${r.subject[0]}/#c${r.code}` }; };
 /** 言葉を中央にそろえた用例。 */
-const lines = (found: Found[], words: string[]) => kwic(found, words).map((l) => el("li", {}, el("a", { href: base + l.path, title: l.where },
-  el("span", { class: "k-l" }, el("bdi", {}, l.left)), el("mark", {}, l.key), el("span", { class: "k-r" }, l.right), el("span", { class: "k-s" }, l.head))));
+const lineCard = (l: Line) => el("li", {}, el("a", { href: base + l.path, title: l.where },
+  el("span", { class: "k-l" }, el("bdi", {}, l.left)), el("mark", {}, l.key), el("span", { class: "k-r" }, l.right), el("span", { class: "k-s" }, l.head)));
 let all: (() => Found[]) | null = null;
 function done(n: number, cards: HTMLElement[], words: string[] = [], found?: () => Found[]) {
   all = n && found ? found : null;
@@ -209,7 +209,7 @@ function done(n: number, cards: HTMLElement[], words: string[] = [], found?: () 
   const key = JSON.stringify([state, n, shown]);
   const inLines = state.view === "kwic" && !!all && !isCode(state.q);
   if (inLines) {
-    if (key !== drawn) { const ls = lines(all!(), words); total = ls.length; list.replaceChildren(...ls.slice(0, shown)); drawn = key; }
+    if (key !== drawn) { const ls = kwic(all!(), words); total = ls.length; list.replaceChildren(...ls.slice(0, shown).map(lineCard)); drawn = key; }
     status.append(`　${total.toLocaleString()}か所を、うしろに続く言葉の順に並べています。`);
   } else if (key !== drawn) { drawn = key; list.replaceChildren(...cards); }
   list.className = inLines ? "kwic" : "hits";
