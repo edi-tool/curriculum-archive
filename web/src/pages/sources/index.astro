@@ -13,7 +13,7 @@ const notes = [...new Map(meta.notes.map((n) => [n.source.url, n.source])).value
   </tbody></table></div>
   <h2>本文のもとになった表の版</h2>
   <p>2008年改訂以降の本文は、文部科学省が公開している<a href={codes.url}>学習指導要領コードの表</a>がもとになっています。{jdate(codes.checked_on)}に公式の最新の版と比べたところ、{codes.tables.length}種類のうち{codes.tables.length - behind.length}種類は同じでした。</p>
-  {behind.length > 0 && <ul>{behind.map((t) => <li>{t.school}（{t.notice}）は、バージョン{ver(t.used)}をもとにしています。公式の最新はバージョン{ver(t.version)}（{jdate(t.published)}公表）です。内容のちがいは調べていません。</li>)}</ul>}
+  {behind.length > 0 && <ul>{behind.map((t) => <li>{t.school}（{t.notice}）は、バージョン{ver(t.used)}をもとにしています。公式の最新はバージョン{ver(t.version)}（{jdate(t.published)}公表）です。{t.compared ?? "内容の違いは調べていません。"}</li>)}</ul>}
   <h2>1989年・1998年改訂の本文</h2>
   <p>文部科学省ウェブサイトの<a href="https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm">平成元年版</a>と<a href="https://www.mext.go.jp/a_menu/shotou/cs/index.htm">平成10・11年版（平成15年一部改正を含む）</a>から、2026年12月28日に取得しました。学習指導要領コードは付いていないため、このサイトだけの目印を付けています。</p>
   <h2>1958〜1978年の本文</h2>
