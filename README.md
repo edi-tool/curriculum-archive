@@ -21,7 +21,7 @@
 
 | 内容 | 件数 |
 |---|---:|
-| 資料目録（1947年〜次期改訂の答申） | 414件 |
+| 資料目録（1947年〜次期改訂の答申） | 416件 |
 | 本文を読める版（1958〜1978年の12件を含む） | 49版・113,996項目 |
 | 　うち学習指導要領コードのある項目（2008年改訂以降） | 39,958項目 |
 | 解説の本文（2017・2018年改訂、幼・小・中・高） | 48冊・約820万字 |
@@ -54,4 +54,4 @@ cd web && npm run check && npm test
 
 プログラムは [MIT](LICENSE)、このプロジェクトで作ったデータは CC BY 4.0 です。外部データは配布元のライセンスを引き継ぎます。詳しくは [DATA_LICENSE.md](DATA_LICENSE.md) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) をご覧ください。引用には [CITATION.cff](CITATION.cff) を使えます。
 
-設計は [docs/architecture.md](docs/architecture.md)、権利の扱いは [docs/rights-policy.md](docs/rights-policy.md)、参考文献は [docs/references.md](docs/references.md) にあります。
+設計は [docs/architecture.md](docs/architecture.md)、権利の扱いは [docs/rights-policy.md](docs/rights-policy.md)、使っているデータと参考にしたサイトは [docs/references.md](docs/references.md) にあります。

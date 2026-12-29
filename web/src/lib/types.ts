@@ -25,6 +25,7 @@ export interface Next { title: string; number: string; date: string; pages: numb
 export interface Meta {
   stats: Record<string, number>; known_source: { title: string; publisher: string; url: string; updated: string }; groups: Group[]; schools: string[]; categories: string[];
   search: { course: string; school: string; short: string; group: string; count: number }[];
-  sources: Source[]; services: { record_id: string; title: string; source_url: string; terms_url: string; rights_basis: string }[];
+  sources: Source[]; notes: { group: string; text: string; source: { title: string; url: string } }[];
+  code_tables: { url: string; checked_on: string; tables: { school: string; notice: string; version: string; published: string; used: string }[] };
 }
 export type CoverageCell = { group: string; school: string; category: string; count: number; state: string; note?: string; source?: { title: string; url: string } };

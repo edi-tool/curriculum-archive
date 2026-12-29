@@ -208,8 +208,20 @@ def test_additional_sources_do_not_repeat_the_seed():
     seed, added = {r["source_url"] for r in catalog.load_seed()}, catalog.additional()
     assert len({a["url"] for a in added}) == len(added) == len({a["id"] for a in added})
     assert not seed & {a["url"] for a in added}
-    docs, _ = catalog.build([])
+    docs = catalog.build([])
     assert next(d for d in docs if d["id"] == "SRC-0097")["schools"] == ["小", "中", "特支"]
+
+
+def test_revision_notes_have_official_sources():
+    notes = catalog.revision_notes()
+    assert {n["group"] for n in notes} == {g[0] for g in catalog.GROUPS} - {"2026"}
+    assert all(n["source"]["url"].startswith("https://www.mext.go.jp/") and len(n["text"]) <= 80 for n in notes)
+
+
+def test_code_tables_report_the_version_behind_the_text():
+    latest = [t["version"] for t in load("code-tables.json")["tables"]]
+    items = {v: {"order": {v: 1}} for v in latest if v != "82V12"} | {"a": {"order": {"82V10": 1, "82V11": 1}}}
+    assert {t["school"] for t in catalog.code_tables(items)["tables"] if t["used"] != t["version"]} == {"小学校"}
 
 
 def test_seed_is_complete_and_unique():
@@ -220,7 +232,7 @@ def test_seed_is_complete_and_unique():
 
 
 def test_catalog_records_validate_and_keep_provenance():
-    docs, _ = catalog.build([])
+    docs = catalog.build([])
     s = json.loads((SCHEMAS / "document.schema.json").read_text("utf-8"))
     for d in docs:
         jsonschema.validate(d, s)

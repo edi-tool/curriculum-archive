@@ -195,7 +195,7 @@ def build() -> dict:
             "rights": book_decisions, "books": [[*tb["books"].get(b, [lod.unquote(b.rsplit('/', 1)[-1]), "", ""]), b] for b in bidx],
             "units": out_units, "codes": codes})
 
-    docs, services = catalog.build(editions)
+    docs = catalog.build(editions)
     write("catalog.json", docs)
     write("editions.json", editions)
     known = catalog.known_publications()
@@ -214,7 +214,7 @@ def build() -> dict:
     write("next.json", json.loads((MANIFEST / "next-revision.json").read_text("utf-8")))
     write("meta.json", {"stats": stats, "known_source": known["source"], "groups": [dict(zip(("id", "label", "from", "to", "note"), g)) for g in catalog.GROUPS],
                         "schools": catalog.SCHOOLS, "categories": catalog.CATEGORIES, "search": search_files,
-                        "sources": fetch.sources(), "services": services})
+                        "sources": fetch.sources(), "code_tables": catalog.code_tables(items), "notes": catalog.revision_notes()})
     return stats
 
 

@@ -1,0 +1,90 @@
+{
+  "url": "https://www.mext.go.jp/a_menu/other/data_00001.htm",
+  "checked_on": "2026-12-29",
+  "tables": [
+    {
+      "school": "幼稚園",
+      "notice": "平成29・30・31年告示",
+      "version": "81V10",
+      "published": "2020-12-28"
+    },
+    {
+      "school": "小学校",
+      "notice": "平成29・30・31年告示",
+      "version": "82V12",
+      "published": "2022-03-14"
+    },
+    {
+      "school": "中学校",
+      "notice": "平成29・30・31年告示",
+      "version": "83V11",
+      "published": "2021-03-18"
+    },
+    {
+      "school": "高等学校",
+      "notice": "平成29・30・31年告示",
+      "version": "84V10",
+      "published": "2020-10-16"
+    },
+    {
+      "school": "特別支援学校 幼稚部",
+      "notice": "平成29・30・31年告示",
+      "version": "85V10",
+      "published": "2020-12-28"
+    },
+    {
+      "school": "特別支援学校 小学部・中学部",
+      "notice": "平成29・30・31年告示",
+      "version": "86V12",
+      "published": "2021-12-28"
+    },
+    {
+      "school": "特別支援学校 高等部",
+      "notice": "平成29・30・31年告示",
+      "version": "8BV12",
+      "published": "2021-12-28"
+    },
+    {
+      "school": "幼稚園",
+      "notice": "平成20・21年告示",
+      "version": "71V11",
+      "published": "2021-12-28"
+    },
+    {
+      "school": "小学校",
+      "notice": "平成20・21年告示",
+      "version": "72V21",
+      "published": "2021-12-28"
+    },
+    {
+      "school": "中学校",
+      "notice": "平成20・21年告示",
+      "version": "73V32",
+      "published": "2021-12-28"
+    },
+    {
+      "school": "高等学校",
+      "notice": "平成20・21年告示",
+      "version": "74V10",
+      "published": "2020-11-30"
+    },
+    {
+      "school": "特別支援学校 幼稚部",
+      "notice": "平成20・21年告示",
+      "version": "75V11",
+      "published": "2021-03-18"
+    },
+    {
+      "school": "特別支援学校 小学部・中学部",
+      "notice": "平成20・21年告示",
+      "version": "76V22",
+      "published": "2021-12-28"
+    },
+    {
+      "school": "特別支援学校 高等部",
+      "notice": "平成20・21年告示",
+      "version": "7BV11",
+      "published": "2021-03-18"
+    }
+  ]
+}
