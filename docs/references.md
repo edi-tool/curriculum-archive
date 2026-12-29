@@ -1,6 +1,6 @@
 # 参考文献・関連プロジェクト
 
-「確認」は、2026年12月28日にページを開いて内容を見たものです。それ以外は所在の記録で、内容は未確認です。
+「確認」は、2026年12月28・29日にページを開いて内容を見たものです。それ以外は所在の記録で、内容は未確認です。
 
 ## 学習指導要領コード
 
@@ -14,7 +14,7 @@
 
 - [学習指導要領LOD](https://w3id.org/jp-cos/) — 確認。このプロジェクトの基盤
 - [教科書LOD](https://w3id.org/jp-textbook/) — 確認。このプロジェクトの基盤
-- [学習指導要領と学習指導要領解説データセット（ICT CONNECT 21）](https://ictconnect21.jp/cscode2023/) — 確認。データの利用条件は未確認のため、取り込んでいない
+- [学習指導要領と学習指導要領解説データセット（ICT CONNECT 21）](https://ictconnect21.jp/cscode2023/) — 確認。小・中・特別支援（小学部・中学部）の項目8,275件と、解説PDFのページの対応表。定義書に利用条件の記載がなく、[GitHubの検索システム](https://github.com/ICT-CONNECT-21/CSCode2023)のMITライセンスがExcelのデータに及ぶかは未確認のため、取り込んでいない。学習指導要領LODが持つページ番号とは、小学校の97%、中学校の86%で一致する
 - [S×UKILAM LOD Easy アプリ](https://sukilam.ldas.jp/) — 確認。学校種・教科・時代などの入口から教材を探せる
 - 学習指導要領コードの推薦アプリの試作（nakamura196）[記事1](https://zenn.dev/nakamura196/articles/17d51d607bc8dc)・[記事2](https://zenn.dev/nakamura196/articles/a1b8210db0480c) — 記事1は [移転先](https://ldas.jp/ja/posts/prototype-of-a-course-of-study-code/) の案内だけを確認
 
@@ -39,6 +39,22 @@
 - 国立教育政策研究所教育図書館「[学習指導要領、学習指導要領解説の変遷（発行状況）【昭和33年から平成30年まで】](https://crd.ndl.go.jp/reference/detail?page=man_view&id=2000025356)」2022年10月4日更新 — 確認。解説・指導書の書名と出版年の一覧。収録状況の「発行を確認」の根拠
 - 国立教育政策研究所教育図書館「[学習指導要領、学習指導要領解説・指導書の探し方](https://crd.ndl.go.jp/reference/detail?page=man_view&id=2000027611)」2023年1月6日更新 — 確認。オンラインと冊子の入手先
 - 復刻版: 『文部省学習指導要領』全21巻（日本図書センター、1980年）、『文部省学習指導書』全28巻（大空社、1991年）— 書誌のみ
+
+## 改訂の背景
+
+- 国立教育政策研究所「[教育課程の改善の方針、各教科等の目標、評価の観点等の変遷](https://www.nier.go.jp/kiso/sisitu/page1.html)」2005年3月 — 目次を確認。1947〜2003年の答申・学習指導要領・指導要録を教科ごとにたどるPDF。利用条件の記載が見つからないため、リンクだけにする
+- 国立教育政策研究所「[教育課程の基準等の在り方について（諮問）参考資料](https://www.nier.go.jp/05_kenkyu_seika/pf_pdf/kijun.pdf)」
+- 文部省『学制百年史』の[教育課程の改造](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317741.htm)、[教育課程の改善と学習指導の発展](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317795.htm)、[教育内容・方法の改善](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317805.htm)
+- 『[学制百年史 資料編](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317930.htm)』 — 確認。学習指導要領 一般編（試案）の抄録を、[1947年](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318000.htm)と[1951年](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318004.htm)の分について載せている。1951年の分は「まえがき」「教育の目標」などを略している
+- 文部省『学制百二十年史』[初等教育](https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318259.htm)
+- 文部科学省[「確かな学力」FAQ](https://www.mext.go.jp/a_menu/shotou/gakuryoku/faq/001.htm)
+
+## 書誌・データの仕様
+
+- 国立国会図書館サーチの[API仕様](https://ndlsearch.ndl.go.jp/help/api/specifications)と[利用条件](https://ndlsearch.ndl.go.jp/help/api)
+- ジャパンサーチの[利活用スキーマ](https://jpsearch.go.jp/static/developer/introduction/)と[開発者向け情報](https://jpsearch.go.jp/static/developer/ja.html)
+- 項目の対応や出典の書き方: [SKOS](https://www.w3.org/TR/skos-reference/)、[PROV-O](https://www.w3.org/TR/prov-o/)、[Web Annotation](https://www.w3.org/TR/annotation-model/)
+- 原本の画像の見せ方: [IIIF Presentation API](https://iiif.io/api/presentation/3/)
 
 ## 論文・報告書
 
