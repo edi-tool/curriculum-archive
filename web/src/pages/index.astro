@@ -20,7 +20,7 @@ const rows = meta.search.filter((x) => LONG_RUN.includes(x.short)).flatMap((x) =
 const latest = rows.filter((r) => r.era === NOW);
 const ex = EXAMPLES.map((ws) => ws.filter((w) => matchRows(latest, w).length > 0)).filter((ws) => ws.length > 0);
 const charts = ["主体的", "コンピュータ", "体験", "能率"].map((word) => { const counts = countWord(rows, normalize(word)); return { word, counts, max: Math.max(...counts.map((c) => c.rate)) }; });
-// 同じ項目が7つの版でどう書きかえられたか。上の帯で順に見せる（小学校算数 2年）
+// 7つの版から機械で選んだ、似た項目の候補。上の帯で順に見せる（小学校算数 2年）
 const TOLD = "8250223321100000", from = editions.find((e) => e.id === "elementary-2017-2017")!;
 const told = (await trace(editions, pairs, {
   sections: async (e, s) => read<{ sections: Section[] }>(`text/${e}/${s}.json`).sections,
@@ -53,7 +53,7 @@ const sample = "8250243241100000";   // 小学校算数 4年「面積の単位�
     </script>
     </div>
     <figure class="told" id="told">
-      <figcaption>同じことを、国はこう書いてきた<span>小学校 算数「時間」の項目</span></figcaption>
+      <figcaption>「時間」は、こう書かれてきた<span>小学校 算数。各版から似た文を機械で選んだ候補です</span></figcaption>
       <div class="told-stage">{told.map((s, i) => <p data-i={i} class:list={[i === told.length - 1 && "now"]}><strong>{s.year}</strong><span class="told-text">{s.ops.map(([k, t]) => k === "+" ? <em>{t}</em> : t)}</span></p>)}</div>
       <div class="told-years" role="group" aria-label="年を選ぶ" hidden>{told.map((s, i) => <button type="button" data-i={i} aria-pressed={i === told.length - 1 ? "true" : "false"}>{s.year}</button>)}</div>
       <p class="told-foot"><button type="button" id="told-play" hidden>止める</button><a href={href(`/history/?ed=${from.id}&code=${TOLD}`)}>並べて読む</a></p>

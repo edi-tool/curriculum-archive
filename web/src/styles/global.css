@@ -71,7 +71,7 @@ input[type=search], select, textarea { font: inherit; color: var(--ink); backgro
 .hero { background: linear-gradient(180deg, var(--accent-bg), #fff); padding: clamp(2rem, 1rem + 5vw, 5rem) 0 clamp(1.5rem, 1rem + 3vw, 3.5rem); }
 .hero h1 { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem); line-height: 1.4; } .hero .lead { margin: 0 0 1.5rem; }
 @media (min-width: 1001px) { .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4rem; align-items: center; } }
-/* 同じ項目の7つの書き方を、年の順に見せる */
+/* 7つの版の似た項目の候補を、年の順に見せる */
 .told { margin: 0; padding: clamp(1.25rem, 1rem + 1vw, 2rem); background: var(--paper); border-radius: 1rem; box-shadow: 0 1px 2px #00234b1a, 0 12px 40px #00234b1f; } .told figcaption { font-weight: 700; } .told figcaption span { display: block; font-size: var(--s); font-weight: 400; color: var(--sub); }
 .told-stage { display: grid; margin: .5rem 0 1rem; } .told-stage p { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; } .told-stage p.now { visibility: visible; opacity: 1; }
 .told-stage strong { display: block; color: var(--accent); font-size: clamp(3.2rem, 2rem + 4vw, 5.4rem); line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .told-text { display: block; font-family: var(--serif); font-size: clamp(1.1rem, 1rem + .6vw, 1.45rem); line-height: 1.8; }

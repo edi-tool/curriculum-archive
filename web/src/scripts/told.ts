@@ -1,4 +1,4 @@
-// トップの「同じことを、国はこう書いてきた」。1つの項目を年の順に自動で見せる。
+// トップの「「時間」は、こう書かれてきた」。似た項目の候補を年の順に自動で見せる。
 // 年を選ぶか「止める」を押すと止まる。端末で動きを減らす設定にしている人には、自動では動かさない
 const box = document.querySelector<HTMLElement>("#told")!;
 const pages = [...box.querySelectorAll<HTMLElement>(".told-stage p")], years = [...box.querySelectorAll<HTMLButtonElement>(".told-years button")], play = box.querySelector<HTMLButtonElement>("#told-play")!;
