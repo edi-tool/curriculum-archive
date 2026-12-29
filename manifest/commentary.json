@@ -1,7 +1,25 @@
 {
- "note": "2017・2018年改訂の学習指導要領解説。first・lastは本文の範囲（PDFのページ）で、前付け・目次・付録・参考資料・協力者名簿は含めない。old_filesは学習指導要領LODが指す差し替え前のファイル名。formulaは分数や式の形を文字だけでは表せない冊。",
+ "note": "2017・2018年改訂の学習指導要領解説。first・lastは本文の範囲（PDFのページ）で、前付け・目次・付録・参考資料・協力者名簿は含めない。old_filesは学習指導要領LODが指す差し替え前のファイル名。largeは本文が14ポイントで組まれた冊。formulaは分数や式の形を文字だけでは表せない冊。",
  "source": "https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm",
  "books": [
+  {
+   "id": "yo-01",
+   "school": "幼稚園",
+   "name": "幼稚園教育要領解説",
+   "asset": "MEXT-KAISETSU-YO",
+   "edition": "kindergarten-2017-2017",
+   "subjects": [
+    "810",
+    "81xl",
+    "81xm"
+   ],
+   "url": "https://www.mext.go.jp/content/1384661_3_3.pdf",
+   "sha256": "005566260f2f09365198079f298f892deb029a33ebfcba38717a7bdc42910059",
+   "retrieved_on": "2026-12-29",
+   "first": 5,
+   "last": 261,
+   "large": true
+  },
   {
    "id": "sho-01",
    "school": "小学校",

@@ -1,6 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
 import Subjects from "../layouts/Subjects.astro";
+import Told from "../layouts/Told.astro";
+import { TOPICS } from "../lib/topics.ts";
 import { editions, href, meta, pairs, read } from "../lib/data.ts";
 import type { Next } from "../lib/types.ts";
 import { NOW, SCHOOLS, subjectLabel } from "../lib/labels.ts";
@@ -20,13 +22,16 @@ const rows = meta.search.filter((x) => LONG_RUN.includes(x.short)).flatMap((x) =
 const latest = rows.filter((r) => r.era === NOW);
 const ex = EXAMPLES.map((ws) => ws.filter((w) => matchRows(latest, w).length > 0)).filter((ws) => ws.length > 0);
 const charts = ["主体的", "コンピュータ", "体験", "能率"].map((word) => { const counts = countWord(rows, normalize(word)); return { word, counts, max: Math.max(...counts.map((c) => c.rate)) }; });
-// 7つの版から機械で選んだ、似た項目の候補。上の帯で順に見せる（小学校算数 2年）
-const TOLD = "8250223321100000", from = editions.find((e) => e.id === "elementary-2017-2017")!;
-const told = (await trace(editions, pairs, {
-  sections: async (e, s) => read<{ sections: Section[] }>(`text/${e}/${s}.json`).sections,
-  rows: async (p, s) => read<{ rows: MatchRow[] }>(`compare/${p}/${s}.json`).rows,
-}, from, from.subjects.find((s) => s.name === "算数")!.slug, TOLD)).filter((s) => s.section)
-  .map((s, i, all) => ({ year: s.edition.date.slice(0, 4), ops: i ? sides(all[i - 1]!.section!.t.trim(), s.section!.t.trim())[1] : [["=", s.section!.t.trim()] as const] }));
+// 上の帯で順に見せる題材。開くたびに、このうちの1つを出す
+const topics = await Promise.all(TOPICS.map(async (t) => {
+  const from = editions.find((e) => e.id === t.edition)!;
+  const steps = (await trace(editions, pairs, {
+    sections: async (e, s) => read<{ sections: Section[] }>(`text/${e}/${s}.json`).sections,
+    rows: async (p, s) => read<{ rows: MatchRow[] }>(`compare/${p}/${s}.json`).rows,
+  }, from, t.slug, t.code)).filter((s) => s.section);
+  if (steps.length < 6) throw new Error(`トップの題材を昔の版までたどれません: ${t.word}`);
+  return { ...t, steps: steps.map((s, i) => ({ year: s.edition.date.slice(0, 4), ops: i ? sides(steps[i - 1]!.section!.t.trim(), s.section!.t.trim())[1] : [["=", s.section!.t.trim()] as const] })) };
+}));
 const sample = "8250243241100000";   // 小学校算数 4年「面積の単位」
 ---
 <Base>
@@ -52,12 +57,15 @@ const sample = "8250243241100000";   // 小学校算数 4年「面積の単位�
       })();
     </script>
     </div>
-    <figure class="told" id="told">
-      <figcaption>「時間」は、こう書かれてきた<span>小学校 算数。各版から似た文を機械で選んだ候補です</span></figcaption>
-      <div class="told-stage">{told.map((s, i) => <p data-i={i} class:list={[i === told.length - 1 && "now"]}><strong>{s.year}</strong><span class="told-text">{s.ops.map(([k, t]) => k === "+" ? <em>{t}</em> : t)}</span></p>)}</div>
-      <div class="told-years" role="group" aria-label="年を選ぶ" hidden>{told.map((s, i) => <button type="button" data-i={i} aria-pressed={i === told.length - 1 ? "true" : "false"}>{s.year}</button>)}</div>
-      <p class="told-foot"><button type="button" id="told-play" hidden>止める</button><a href={href(`/history/?ed=${from.id}&code=${TOLD}`)}>並べて読む</a></p>
-    </figure>
+    <figure class="told" id="told"><Told topic={topics[0]!} /></figure>
+    {topics.slice(1).map((t) => <template class="told-topic"><Told topic={t} /></template>)}
+    <script is:inline>
+      // 題材を入れ替える。表示される前に選ぶので、ちらつかない。動かない環境では、先頭の題材が出る
+      (() => {
+        const all = document.querySelectorAll("template.told-topic"), t = all[Math.floor(Math.random() * (all.length + 1))];
+        if (t) document.getElementById("told").replaceChildren(t.content.cloneNode(true));
+      })();
+    </script>
   </div></section>
 
   <section id="picker">
@@ -82,7 +90,7 @@ const sample = "8250243241100000";   // 小学校算数 4年「面積の単位�
     <ul class="ways">
       <li><a href={href("/compare/")}>改訂で何が変わった？</a><p>好きな2つの年を選んで並べ、変わった言葉に色をつけます。</p><ul class="examples">{picks.map((s) => <li><a class="pill" href={href(`/compare/?pair=${pair.id}&subject=${s.slug}`)}>小学校 {subjectLabel(s.name)}</a></li>)}</ul></li>
       <li><a href={href(`/history/?ed=elementary-2017-2017&code=${sample}`)}>この項目は、昔はどう書かれていた？</a><p>1つの項目を、1958年までさかのぼって並べます。本文や検索結果の「移り変わり」から開けます。リンク先は、小学校算数「面積の単位」の例です。</p></li>
-      <li><a href={href("/commentary/")}>この文はどういう意味？</a><p>文部科学省の解説を、小・中・高の教科ごとに読めます。</p></li>
+      <li><a href={href("/commentary/")}>この文はどういう意味？</a><p>文部科学省の解説を、幼稚園と小・中・高の教科ごとに読めます。</p></li>
       <li><a href={href("/timeline/")}>昔の版を読みたい</a><p>1947年の最初の版から、時期と学校で選べます。小・中・高は1958年から、幼稚園は1964年から本文があります。</p></li>
       <li><a href={href("/next/")}>次はどう変わる？</a><p>2026年12月24日に出た答申を、気になるテーマのページから開けます。</p><ul class="examples">{next.themes.slice(0, 5).map((t, i) => <li><a class="pill" href={href(`/next/#t${i + 1}`)}>{t.title}</a></li>)}</ul></li>
     </ul>

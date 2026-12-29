@@ -1,7 +1,7 @@
 // ビルド時だけ使う読み込み。権利ゲートを通った public/data 以外は参照しない。
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Block, Commentary, CoverageCell, Doc, Edition, Meta, Pair, Section } from "./types.ts";
+import type { Block, Commentary, CoverageCell, Doc, Edition, Meta, Pair, Section, Translation } from "./types.ts";
 
 export const read = <T>(rel: string): T => JSON.parse(readFileSync(join(process.cwd(), "public/data", rel), "utf8")) as T;
 export const meta = read<Meta>("meta.json");
@@ -10,6 +10,7 @@ export const editions = read<Edition[]>("editions.json");
 export const pairs = read<Pair[]>("compare/index.json");
 export const coverage = read<CoverageCell[]>("coverage.json");
 export const commentary = read<Commentary[]>("commentary/index.json");
+export const translations = read<Translation[]>("translations.json");
 export const commentaryText = (id: string) => read<{ sections: { b: Block[] }[] }>(`commentary/${id}.json`).sections;
 export const sections = (edition: string, slug: string) => read<{ sections: Section[]; subject: string }>(`text/${edition}/${slug}.json`);
 

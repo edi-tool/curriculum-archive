@@ -2,10 +2,11 @@
 import Base from "../../../layouts/Base.astro";
 import Years from "../../../layouts/Years.astro";
 import Subjects from "../../../layouts/Subjects.astro";
-import { editionLabel, editions, href, jdate, pairs } from "../../../lib/data.ts";
+import { editionLabel, editions, href, jdate, pairs, translations } from "../../../lib/data.ts";
 import { isPartial } from "../../../lib/labels.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).map((e) => ({ params: { edition: e.id }, props: { e } }));
 const { e } = Astro.props;
+const english = translations.filter((t) => t.edition === e.id);
 const others = editions.filter((x) => x.school === e.school && x.has_text);
 // ひとつ前の全面改訂とくらべる。最初の版は、次の版とくらべる
 const full = others.filter((x) => !isPartial(x) && x.id !== e.id), mate = full.filter((x) => x.date < e.date).at(-1) ?? full[0];
@@ -18,6 +19,9 @@ const cmp = mate && pairs.find((p) => [p.from, p.to].includes(e.id) && [p.from, 
   {e.abridged && <p class="note">この版は、文部科学省が「図表・記号等を省略した概要版」として載せているものです。</p>}
   <h2>教科を選ぶ</h2>
   <Subjects e={e} />
+  {english.length > 0 && <><h2>英訳（仮訳）</h2>
+  <p class="lead">文部科学省が参考として公開している英訳です。正式な文章は日本語の告示です。{e.school !== "幼稚園" && "英訳のない教科もあります。"}</p>
+  <ul class="examples">{english.map((t) => <li><a class="pill" href={t.url}>{t.title}（PDF）↗</a></li>)}</ul></>}
   <h2>この版について</h2>
   <div class="table"><table class="facts"><tbody>
     <tr><th>正式な名前</th><td>{e.name}</td></tr>

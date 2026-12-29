@@ -1,14 +1,36 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { href } from "../../lib/data.ts";
+import { href, meta, read } from "../../lib/data.ts";
+import { countWord, LONG_RUN, splitWords, topSubjects, YEARS } from "../../lib/count.ts";
+import { NOW } from "../../lib/labels.ts";
+import { toRows, type CourseFile } from "../../lib/match.ts";
 import { WORD_SETS } from "../../lib/words.ts";
+// 例の言葉はここで数えておく。開いてすぐにグラフを出せて、本文（約20MB）を読み込まずにすむ
+const rows = meta.search.filter((s) => YEARS.includes(s.group) && LONG_RUN.includes(s.short)).flatMap((s) => toRows(read<CourseFile>(`search/${s.course}.json`), s.short, s.group));
+const ready = Object.fromEntries(splitWords(WORD_SETS.flat().join(" "), Infinity).map(({ norm }) => [norm, { counts: countWord(rows, norm), top: topSubjects(rows, norm, NOW) }]));
+const SHOWN = 6;
 ---
 <Base title="言葉の移り変わり" description="学習指導要領で、ある言葉がいつから、どのくらい使われてきたか。1958年からいままでの7つの版で数えて、棒グラフで見られます。">
   <h1>言葉の移り変わり</h1>
   <p class="lead">学習指導要領で、その言葉がいつから、どのくらい使われてきたか。1958年からいままでの7つの版で数えます。</p>
   <form class="search" id="words-form"><input type="search" id="w" name="w" aria-label="調べたい言葉" placeholder="例：主体的　能率" autocomplete="off" /><button class="btn primary">数える</button></form>
   <p class="muted">空白で区切ると、5つまで並べられます。</p>
-  <ul class="examples" aria-label="組み合わせの例">{WORD_SETS.map((s) => <li><a class="pill" href={href(`/words/?w=${encodeURIComponent(s.join(" "))}`)}>{s.join("・")}</a></li>)}</ul>
+  <ul class="examples" id="sets" aria-label="組み合わせの例" data-shown={SHOWN}>{WORD_SETS.map((s, i) => <li hidden={i >= SHOWN}><a class="pill" data-set={s.join(" ")} href={href(`/words/?w=${encodeURIComponent(s.join(" "))}`)}>{s.join("・")}</a></li>)}<li><button type="button" class="more" id="sets-more" hidden>ほかの組</button></li></ul>
+  <script is:inline>
+    // 例の組を入れ替える。表示される前に選ぶので、ちらつかない。先頭の組を最初のグラフに使う
+    (() => {
+      const ul = document.getElementById("sets"), more = document.getElementById("sets-more"), items = [...ul.querySelectorAll("[data-set]")].map((a) => a.parentElement);
+      const swap = () => {
+        const order = items.map((li) => [li.hidden ? 0 : 1, Math.random(), li]).sort((a, b) => (swapped ? a[0] - b[0] : 0) || a[1] - b[1]).map((x) => x[2]);
+        order.forEach((li, i) => { li.hidden = i >= Number(ul.dataset.shown); ul.insertBefore(li, more.parentElement); });
+      };
+      let swapped = false;
+      swap(); swapped = true;
+      ul.dataset.first = ul.querySelector("[data-set]").dataset.set;
+      more.hidden = false; more.onclick = swap;
+    })();
+  </script>
+  <script is:inline type="application/json" id="ready" set:html={JSON.stringify(ready)} />
   <div id="opts" class="opts" hidden>
     <div class="seg" role="group" aria-label="学校"><button type="button" data-school="">小・中・高</button><button type="button" data-school="小">小学校</button><button type="button" data-school="中">中学校</button><button type="button" data-school="高">高校</button></div>
     <div class="seg" role="group" aria-label="数え方"><button type="button" data-by="rate">1万字あたり</button><button type="button" data-by="n">回数</button></div>

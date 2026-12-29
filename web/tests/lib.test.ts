@@ -11,7 +11,7 @@ import { diff, sides } from "../src/lib/diff.ts";
 import { excluded, expand, groups, matchParas, matchRows, toParas, toRows, type CourseFile } from "../src/lib/match.ts";
 import { normalize, normalizeWithMap, ranges } from "../src/lib/normalize.ts";
 import { tableText } from "../src/lib/table.ts";
-import { everydayWords } from "../src/lib/words.ts";
+import { everydayWords, WORD_SETS } from "../src/lib/words.ts";
 import type { Block, Commentary, Edition, Meta, Pair, Section } from "../src/lib/types.ts";
 
 const json = <T>(p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as T;
@@ -90,7 +90,7 @@ test("解説の検索は、見出しと教科名でも絞れる", () => {
 });
 test("解説の節・段落の番号は、目次とデータで一致する", () => {
   const books = json<Commentary[]>("../public/data/commentary/index.json");
-  assert.equal(books.length, 47);
+  assert.equal(books.length, 48);
   for (const b of books) {
     const secs = json<{ sections: { n: number; b: Block[] }[] }>(`../public/data/commentary/${b.id}.json`).sections;
     assert.deepEqual(secs.map((s) => s.n), b.sections.map((s) => s.n));
@@ -162,4 +162,12 @@ test("年度から、その年に使われていた版が分かる", () => {
   assert.equal(inForce(eds, "中", 1980)?.id, "lower-secondary-1969-1969");
   assert.equal(inForce(eds, "小", 1960), undefined);
   assert.equal(inForce(eds, "高", 1985), undefined);
+});
+test("言葉の移り変わりの例は、増えた言葉と減った言葉の組になっている", () => {
+  const rows = json<Meta>("../public/data/meta.json").search.filter((s) => YEARS.includes(s.group) && ["小", "中", "高"].includes(s.short))
+    .flatMap((s) => toRows(json<CourseFile>(`../public/data/search/${s.course}.json`), s.short, s.group));
+  for (const set of WORD_SETS) {
+    const rates = set.map((w) => countWord(rows, normalize(w)).map((x) => x.rate));
+    assert.ok(rates.some((r) => r.at(-1)! > r[0]!) && rates.some((r) => r.at(-1)! < Math.max(...r) * 0.7), `${set}: ${JSON.stringify(rates)}`);
+  }
 });
