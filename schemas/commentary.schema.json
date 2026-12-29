@@ -4,8 +4,8 @@
   "type": "object",
   "required": ["id", "school", "name", "asset", "edition", "subjects", "url", "sha256", "retrieved_on", "first", "last"],
   "properties": {
-    "id": {"type": "string", "pattern": "^(sho|chu|ko)-\\d{2}$"},
-    "school": {"enum": ["小学校", "中学校", "高等学校"]},
+    "id": {"type": "string", "pattern": "^(yo|sho|chu|ko)-\\d{2}$"},
+    "school": {"enum": ["幼稚園", "小学校", "中学校", "高等学校"]},
     "name": {"type": "string", "minLength": 1},
     "asset": {"type": "string", "minLength": 1},
     "edition": {"type": "string", "minLength": 1},
@@ -17,7 +17,8 @@
     "last": {"type": "integer", "minimum": 1},
     "parts": {"type": "array", "minItems": 2, "items": {"type": "string"}},
     "old_files": {"type": "array", "items": {"type": "string"}},
-    "formula": {"const": true}
+    "formula": {"const": true},
+    "large": {"const": true}
   },
   "additionalProperties": false
 }

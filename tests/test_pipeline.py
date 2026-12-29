@@ -240,7 +240,7 @@ def test_groups_cover_every_year_once():
 def test_empty_cell_is_unsurveyed_not_missing():
     cells = catalog.coverage([], [])
     assert {c["state"] for c in cells if c["state"] != "text"} == {"unsurveyed", "not_yet_published"}
-    assert {(c["group"], c["school"], c["category"]) for c in cells if c["state"] == "text"} == {("2017", s, "解説・指導書") for s in "小中高"}   # 解説の本文は台帳にある冊だけ
+    assert {(c["group"], c["school"], c["category"]) for c in cells if c["state"] == "text"} == {("2017", s, "解説・指導書") for s in "幼小中高"}   # 解説の本文は台帳にある冊だけ
 
 
 # --- 取得
@@ -349,3 +349,18 @@ def test_stacked_fraction_goes_back_into_the_sentence():
     rows = [row("長さは　ｍである。", 100, 50), row("1", 131, 44), row("2", 131, 56), row("3", 300, 90)]
     out = commentary.fractions(rows)
     assert [r["t"] for r in out] == ["長さは1/2　ｍである。", "3"]   # 組にならない数字は動かさない
+
+
+def test_kindergarten_commentary_is_complete():
+    secs = commentary.load("yo-01")["sections"]
+    kinds = {b[1] for s in secs for b in s["b"]}
+    heads = [b[3] for s in secs for b in s["b"] if b[1] == "h"]
+    assert kinds == {"t", "q", "h"}   # 図・表のない冊なので、省いた印は出ない
+    assert heads[0] == "序章" and "３　幼稚園の役割" in heads   # 余白にはみ出した番号も落とさない
+    assert not [b for s in secs for b in s["b"] if b[1] == "t" and b[3].count("（") > b[3].count("）") + 1]
+
+
+def test_translations_are_links_only():
+    items = json.loads((MANIFEST / "translations.json").read_text("utf-8"))["items"]
+    assert len(items) == len({t["url"] for t in items}) == 40
+    assert all(set(t) == {"edition", "subject", "title", "url", "found_at"} and t["url"].startswith("https://www.mext.go.jp/") for t in items)

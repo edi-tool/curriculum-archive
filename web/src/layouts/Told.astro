@@ -1,0 +1,11 @@
+---
+// トップの帯の中身。1つの題材を、版の年の順に重ねておく
+import { href } from "../lib/data.ts";
+import type { Topic } from "../lib/topics.ts";
+interface Props { topic: Topic & { steps: { year: string; ops: readonly (readonly [string, string])[] }[] } }
+const { topic: t } = Astro.props, last = t.steps.length - 1;
+---
+<figcaption>「{t.word}」は、こう書かれてきた<span>{t.where}。各版から似た文を機械で選んだ候補です</span></figcaption>
+<div class="told-stage">{t.steps.map((s, i) => <p data-i={i} class:list={[i === last && "now"]}><strong>{s.year}</strong><span class="told-text">{s.ops.map(([k, x]) => k === "+" ? <em>{x}</em> : x)}</span></p>)}</div>
+<div class="told-years" role="group" aria-label="年を選ぶ" hidden>{t.steps.map((s, i) => <button type="button" data-i={i} aria-pressed={i === last ? "true" : "false"}>{s.year}</button>)}</div>
+<p class="told-foot"><button type="button" id="told-play" hidden>止める</button><a href={href(`/history/?ed=${t.edition}&code=${t.code}`)}>並べて読む</a></p>

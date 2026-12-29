@@ -5,10 +5,10 @@ import { glyph } from "../../lib/labels.ts";
 const schools = [...new Set(commentary.map((b) => b.school))];
 const total = commentary.reduce((n, b) => n + b.chars, 0);
 ---
-<Base title="解説を読む" description="小学校・中学校・高校の学習指導要領解説（2017・2018年改訂）の本文を、教科ごと・節ごとに読めます。">
+<Base title="解説を読む" description="幼稚園・小学校・中学校・高校の教育要領・学習指導要領の解説（2017・2018年改訂）の本文を、教科ごと・節ごとに読めます。">
   <h1>解説を読む</h1>
-  <p class="lead">「解説」は、学習指導要領の短い文が何を指しているのかを、文部科学省がくわしく説明した本です。いまの版の{commentary.length}冊、およそ{Math.round(total / 10000)}万字を読めます。</p>
+  <p class="lead">「解説」は、学習指導要領や幼稚園教育要領の短い文が何を指しているのかを、文部科学省がくわしく説明した本です。いまの版の{commentary.length}冊、およそ{Math.round(total / 10000)}万字を読めます。</p>
   <form class="search" action={href("/search/")} role="search"><input type="hidden" name="kind" value="kaisetsu" /><input type="search" name="q" aria-label="解説で調べたい言葉" placeholder="例：見方・考え方" autocomplete="off" /><button class="btn primary">探す</button></form>
-  {schools.map((s) => <><h2>{s}</h2><ul class="tiles">{commentary.filter((b) => b.school === s).map((b) => <li><a class="tile" href={href(`/commentary/${b.id}/`)}><span class="glyph" aria-hidden="true">{glyph(b.name.replace(/編.*/, "").replace("　", ""))}</span><span>{b.name.replace(/編/g, "")}</span></a></li>)}</ul></>)}
-  <p class="muted">図・写真・表・付録は載せていません。それぞれの場所から、文部科学省のPDFの同じページを開けます。幼稚園と特別支援学校の解説は、まだ載せていません。</p>
+  {schools.map((s) => <><h2>{s}</h2><ul class="tiles">{commentary.filter((b) => b.school === s).map((b) => <li><a class="tile" href={href(`/commentary/${b.id}/`)}><span class="glyph" aria-hidden="true">{s === "幼稚園" ? "幼" : glyph(b.name.replace(/編.*/, "").replace("　", ""))}</span><span>{b.name.replace(/編/g, "")}</span></a></li>)}</ul></>)}
+  <p class="muted">図・写真・表・付録は載せていません。それぞれの場所から、文部科学省のPDFの同じページを開けます。特別支援学校の解説は、まだ載せていません。</p>
 </Base>

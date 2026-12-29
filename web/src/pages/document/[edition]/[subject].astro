@@ -1,7 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Years from "../../../layouts/Years.astro";
-import { commentary, editionLabel, editions, gradesOf, href, sections } from "../../../lib/data.ts";
+import { commentary, editionLabel, editions, gradesOf, href, sections, translations } from "../../../lib/data.ts";
 import { isPartial, sameSubject, subjectLabel } from "../../../lib/labels.ts";
 import type { Section } from "../../../lib/types.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).flatMap((e) => e.subjects.map((s, i) => ({ params: { edition: e.id, subject: s.slug }, props: { e, s, prev: e.subjects[i - 1], next: e.subjects[i + 1] } })));
@@ -19,6 +19,8 @@ const lead = (x: Section) => x.tb ? null : x.t.trim().match(/^(第[\s　]*[0-9�
 const toc = secs.filter((x) => (isHead(x) || lead(x)) && x.d - min <= 2);
 const others = editions.filter((x) => x.school === e.school && x.has_text).map((x) => ({ x, hit: x.subjects.find((y) => sameSubject(y.name, s.name)) }));
 const books = commentary.filter((b) => b.edition === e.id && b.subjects.includes(s.slug));
+// 英訳は、教科ごとのもの。版に1つだけのとき（幼稚園）は、どの章からも開けるようにする
+const english = translations.filter((t) => t.edition === e.id && (t.subject === s.slug || t.title === "幼稚園教育要領"));
 const grades = gradesOf(e, s.slug);
 const label = subjectLabel(s.name);
 ---
@@ -30,7 +32,7 @@ const label = subjectLabel(s.name);
   {e.erid_format === "text" && <p class="note">保存テキストに誤字が残っています。引用するときは官報などの原本を確認してください。</p>}
   {e.erid_format === "html" && <p class="note">国立教育政策研究所のデータをもとに掲載しています。画像は<a href={e.source!}>保存版</a>を参照してください。引用するときは官報などの原本を確認してください。</p>}
   <p class="muted">項目の右の「⋯」を押すと、{books.length > 0 && "解説、"}{others.length > 1 && "改訂での移り変わり、"}引用、控えなどを選べます。</p>
-  <p class="switch">{others.length > 1 && <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>ほかの年とくらべる</a>}{books.map((b) => <a class="btn small" href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
+  <p class="switch">{others.length > 1 && <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>ほかの年とくらべる</a>}{books.map((b) => <a class="btn small" href={href(`/commentary/${b.id}/`)}>{b.school === "幼稚園" ? "解説" : `解説 ${b.name}`}を読む</a>)}{english.map((t) => <a class="btn small" href={t.url}>英訳（仮訳・PDF）↗</a>)}</p>
   <div class="readbar">
     <button type="button" class="btn small tocbtn" popovertarget="toc">目次・教科</button>
     {grades.length > 1 && <div class="seg" id="grades" role="group" aria-label="学年"><button type="button" data-grade="" aria-pressed="true">全学年</button>{grades.map((g) => <button type="button" data-grade={g} aria-pressed="false">{g}年</button>)}</div>}

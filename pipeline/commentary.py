@@ -27,11 +27,11 @@ LONG = 40_000   # これより長い節は、中の見出しでさらに分け�
 # 原典PDFの文字情報の癖を直す。最後の行は、見出しの (1)(2)… が別の文字として記録されている冊（高・芸術編、家庭編、中・音楽編）のため
 FIX = str.maketrans({**{chr(c): "" for c in range(32)}, "\t": "　", "\u2002": " ", "\u2003": "　", "\xad": "", "\u1cc0": "", "ᵣ": "", "\u2007": " ",
                        "㆒": "1", "㆓": "2", "叅": "3", "㆕": "4", "⓹": "5", "⓺": "6", "⎝": "（", "⎠": "）", "⽛": "「", "⽜": "」", "❞": "（ｱ）", "❟": "（ｲ）", "❠": "（ｳ）", "❡": "（ｴ）"})
-GOTHIC = re.compile(r"Kaku|Goth|MidashiGo|ShinGo|Sans|FutoGo", re.I)
+GOTHIC = re.compile(r"Kaku|Goth|MidashiGo|ShinGo|Sans|FutoGo|ゴシック|ｺﾞｼｯｸ", re.I)
 _END = re.compile(r"[。．」）』】〕:：]$")
-_ENUM = r"(?:[(（][0-9０-９ｱ-ﾝア-ンa-zａ-ｚあ-んⅰ-ⅹ]{1,2}[)）]|[⑴-⒇①-⑳㋐-㋾ⓐ-ⓩ⒜-⒵]|[アイウエオカキクケコサシスセソタチツテト](?=[　 ])|[0-9０-９]{1,2}(?=[　 ])|[・○●◎◇◆■□※〔［【<〈])"
+_ENUM = r"(?:[(（][0-9０-９ｱ-ﾝア-ンa-zａ-ｚあ-んⅰ-ⅹ]{1,2}[)）]|[⑴-⒇①-⑳㋐-㋾ⓐ-ⓩ⒜-⒵]|[アイウエオカキクケコサシスセソタチツテト](?=[　 ．])|[0-9０-９]{1,2}(?=[　 ])|[・○●◎◇◆■□※〔［【<〈])"
 START = re.compile(r"^[　 ]*" + _ENUM)
-LEVELS = [(1, re.compile(r"^第[0-9０-９一二三四五]{1,2} ?部")), (2, re.compile(r"^第[0-9０-９一二三四五六七八九十]{1,3} ?章")), (3, re.compile(r"^第[0-9０-９一二三四五六七八九十]{1,3} ?節|^〔第[1-6１-６]学年[^〕]*〕$|^［保健分野］$")),
+LEVELS = [(1, re.compile(r"^第[0-9０-９一二三四五]{1,2} ?部")), (2, re.compile(r"^第[0-9０-９一二三四五六七八九十]{1,3} ?章|^序[　 ]*章$")), (3, re.compile(r"^第[0-9０-９一二三四五六七八九十]{1,3} ?節|^〔第[1-6１-６]学年[^〕]*〕$|^［保健分野］$")),
           (4, re.compile(r"^(?:[0-9０-９]{1,2}(?=[　 ])|第[0-9０-９]{1,2}(?=[　 ]))")), (5, re.compile(r"^(?:[(（][0-9０-９]{1,2}[)）]|[⑴-⒇]|[A-ZＡ-Ｚ](?=[　 ]))")),
           (6, re.compile(r"^[ア-ン](?=[　 ])")), (7, re.compile(r"^(?:[(（][ｱ-ﾝア-ン]{1,2}[)）]|[㋐-㋾])"))]
 
@@ -48,6 +48,14 @@ def join(parts: list[str]) -> str:
             out += " "
         out += p
     return out
+
+
+def font(name: str) -> str:
+    """書体の名前。シフトJISのまま記録されたもの（ＭＳゴシックなど）は読める形に直す。"""
+    try:
+        return name.encode("latin-1").decode("cp932")
+    except UnicodeError:
+        return name
 
 
 def clean(text: str) -> str:
@@ -96,7 +104,7 @@ def fractions(rows: list[dict]) -> list[dict]:
     return [r for r in rows if id(r) not in used]
 
 
-def page_lines(page, formula: bool = False) -> list[dict]:
+def page_lines(page, formula: bool = False, big: float = 13) -> list[dict]:
     """本文の枠の中にある横書きの行。端の章見出し（つめ）とページ番号は除く。"""
     h, rows = page.rect.height, []
     for b in page_dict(page, formula):
@@ -105,13 +113,15 @@ def page_lines(page, formula: bool = False) -> list[dict]:
             if not spans or l["dir"][0] < 0.9:
                 continue
             x0, y0, x1, y1 = l["bbox"]
-            if x1 < 78 or x0 > 524 or y0 > h * 0.94:
+            if x1 < (50 if big > 13 else 78) or x0 > 524 or y0 > h * 0.94:
                 continue
+            if big > 13 and y0 > h * 0.9 and re.fullmatch(r"[0-9 ]+", "".join(s["text"] for s in spans)):
+                continue  # 余白のせまい冊のページ番号
             main = max(spans, key=lambda s: len(s["text"]))
             if main["size"] < 7.4 and len(spans) == 1 and all("ぁ" <= c <= "ん" for c in main["text"].strip()):
                 continue  # ふりがな
             rows.append({"x0": min(s["bbox"][0] for s in spans), "y0": y0, "x1": x1, "y1": y1, "size": main["size"],
-                         "bold": main["size"] > 13 or sum(len(s["text"]) for s in spans if GOTHIC.search(s["font"])) > 0.6 * sum(len(s["text"]) for s in spans),
+                         "bold": main["size"] > big or sum(len(s["text"]) for s in spans if GOTHIC.search(font(s["font"]))) > 0.6 * sum(len(s["text"]) for s in spans),
                          "t": "".join(s["text"] for s in l["spans"]) if formula else "".join(s["text"] for s in l["spans"]).translate(FIX),
                          "cx": [c["bbox"][0] for s in l["spans"] for c in s["chars"]] if formula else []})
     if formula:
@@ -140,7 +150,7 @@ def page_lines(page, formula: bool = False) -> list[dict]:
     return out
 
 
-def rules(page) -> list[tuple]:
+def rules(page, edge: tuple[float, float] = (66, 528)) -> list[tuple]:
     """罫線（細い線・細い長方形・枠の辺）を (x0, y0, x1, y1) で返す。"""
     out = []
     for d in page.get_drawings():
@@ -155,13 +165,13 @@ def rules(page) -> list[tuple]:
                     out.append((x0, y0, x1, y1))
                 elif d.get("color") is not None or (d.get("fill") and min(d["fill"]) < 0.97):
                     out += [(x0, y0, x1, y0), (x0, y1, x1, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)]
-    return [r for r in out if r[2] > 66 and r[0] < 528 and (r[2] - r[0] < 3) != (r[3] - r[1] < 3) and max(r[2] - r[0], r[3] - r[1]) > 8]
+    return [r for r in out if r[2] > edge[0] and r[0] < edge[1] and (r[2] - r[0] < 3) != (r[3] - r[1] < 3) and max(r[2] - r[0], r[3] - r[1]) > 8]
 
 
-def areas(page) -> tuple[list, list]:
+def areas(page, edge: tuple[float, float] = (66, 528)) -> tuple[list, list]:
     """(指導要領を引いた1つの枠, 表・図) の範囲。つながった罫線を1組にし、中に縦線があれば表とみなす。"""
     groups: list[list] = []
-    for r in sorted(set(tuple(round(v, 1) for v in r) for r in rules(page)), key=lambda r: r[1]):
+    for r in sorted(set(tuple(round(v, 1) for v in r) for r in rules(page, edge)), key=lambda r: r[1]):
         hit = [g for g in groups if r[0] <= g[0][2] + 3 and r[2] >= g[0][0] - 3 and r[1] <= g[0][3] + 3 and r[3] >= g[0][1] - 3]
         box, rs = list(r), [r]
         for g in hit:
@@ -188,28 +198,34 @@ def inside(r: dict, boxes: list) -> bool:
     return any(b[0] - 2 <= x <= b[2] + 2 and b[1] - 2 <= y <= b[3] + 2 for b in boxes)
 
 
-def convert(path, first: int, last_page: int, formula: bool = False) -> list[dict]:
-    """[{p: PDFのページ, k: h見出し/t文/q引用枠/x省いた図表, l: 見出しの段, t: 文}]"""
+def convert(path, first: int, last_page: int, formula: bool = False, large: bool = False) -> list[dict]:
+    """[{p: PDFのページ, k: h見出し/t文/q引用枠/x省いた図表, l: 見出しの段, t: 文}]
+
+    large は、本文が14ポイントで余白のせまい冊（幼稚園）。大きさだけでは見出しと本文を分けられないので、書体で分ける。
+    """
     import pymupdf
     doc, blocks = pymupdf.open(path), []
+    big, edge = (15, (50, 545)) if large else (13, (66, 528))
     sizes = Counter()
     pages = []
     for n, page in enumerate(doc, 1):
-        ls = page_lines(page, formula)
+        ls = page_lines(page, formula, big)
         pages.append((n, page, ls))
         for r in ls:
             if not r["bold"]:
                 sizes[round(r["size"] * 2) / 2] += len(r["t"])
     body = max((s for s in sizes if s >= 10), key=lambda s: sizes[s])
     for n, page, ls in pages[first - 1:last_page]:   # 前付け・目次・付録・参考資料・名簿は範囲の外
-        quote, table = areas(page)
+        quote, table = areas(page, edge)
+        if large:   # この冊に表はない。かぎかっこの線がある枠も、教育要領を引いた枠
+            quote, table = quote + table, []
         col = Counter(round(r["x0"]) for r in ls if r["x1"] - r["x0"] > 300 and not inside(r, quote + table))
         left = min((x for x, c in col.items() if c >= 2), default=min((r["x0"] for r in ls), default=0))
         right = max((r["x1"] for r in ls if not inside(r, table)), default=0)
         omitted = set()
         prev = None
         for r in ls:
-            box = next((i for i, b in enumerate(table) if inside(r, [b])), None) if r["size"] < 13 or level(clean(r["t"])) > 4 else None
+            box = next((i for i, b in enumerate(table) if inside(r, [b])), None) if r["size"] < big or level(clean(r["t"])) > 4 else None
             if box is not None or (r["size"] < body - 1.6 and not r["bold"] and not inside(r, quote)):
                 if box not in omitted and not (blocks and blocks[-1]["k"] == "x" and blocks[-1]["p"] == n):
                     blocks.append({"p": n, "k": "x"})
@@ -220,18 +236,22 @@ def convert(path, first: int, last_page: int, formula: bool = False) -> list[dic
             if not t:
                 continue
             q = inside(r, quote)
+            if large and q and not r["bold"]:
+                q = False  # 枠で囲んだ、解説の側の説明
             k = "q" if q else "h" if r["bold"] else "t"
             last = blocks[-1] if blocks else None
             near = last is not None and prev is not None and r["y0"] - prev["y1"] < body * 1.3
-            if k == "h" and near and last["k"] == "t" and last["_r"] and not _END.search(last["t"]) and r["size"] < 13:
+            if k == "h" and near and last["k"] == "t" and last["_r"] and not _END.search(last["t"]) and r["size"] < big:
                 k = "t"  # 文の途中が太字になっている行
-            if k == "t" and near and last["k"] == "h" and last["l"] == 8 and last["_r"] and r["x0"] < left + body * 0.7 and not _END.search(last["t"]) and prev["size"] < 13:
+            if large and k == "h" and last and last["k"] == "t" and last["t"].count("（") > last["t"].count("）"):
+                k = "t"  # 「（第２章 第２節を参照）」のような、かっこの中の太字
+            if k == "t" and near and last["k"] == "h" and last["l"] == 8 and last["_r"] and r["x0"] < left + body * 0.7 and not _END.search(last["t"]) and prev["size"] < big:
                 last["k"] = "t"  # 太字で始まる段落
                 del last["l"]
             indent = len(r["t"]) - len(r["t"].lstrip("　 ")) > 0 or r["x0"] > left + body * 0.7
             cont = False
             if last and last["k"] == k and last["p"] >= n - 1:
-                if k == "h" and last["l"] <= 3 and level(t) == 8 and r["size"] > 13 and prev is not None and prev["size"] > 13:
+                if k == "h" and last["l"] <= 3 and level(t) == 8 and r["size"] > big and prev is not None and prev["size"] > big:
                     cont = True  # 章・節の題の折り返し
                 elif k == "h":
                     cont = prev is not None and r["y0"] - prev["y1"] < body * 1.1 and level(t) == 8 and not START.match(t) and prev["x1"] > right - body * 2.5
@@ -239,7 +259,8 @@ def convert(path, first: int, last_page: int, formula: bool = False) -> list[dic
                     full = last["_r"]  # 前の行が右端まで届いているか
                     cont = full and not (START.match(t) and _END.search(last["t"])) and not (indent and _END.search(last["t"]) and r["x0"] > last["_x"] - 1)
                     cont = cont or (not _END.search(last["t"]) and full)
-            if cont:
+                    cont = cont or (large and k == "t" and last["t"].count("（") > last["t"].count("）") and not START.match(t))
+            if cont and not (large and (re.match(r"[ア-ン]．", t) or (t.startswith("・") and last["t"].endswith("こと")))):
                 last["t"] = join([last["t"], t])
             else:
                 blocks.append({"p": n, "k": k, "t": t} | ({"l": level(t)} if k == "h" else {}))
@@ -258,10 +279,14 @@ def convert(path, first: int, last_page: int, formula: bool = False) -> list[dic
                 b["t"] = re.sub(r"(，|^[(（][ｱ-ﾝア-ン][)）])[　 ]*(?=，)", r"\1〔式は原典を参照〕", b["t"])   # 取り出せなかった式を、黙って抜かない
             if not re.search(r"[ぁ-んァ-ヶ一-龥々]|[A-Za-z]{3}", b["t"]):
                 b = {"p": b["p"], "k": "x"}   # 分数・筆算・記号だけが残った断片。形が崩れているので載せない
+        if large and b["k"] == "h":
+            b["t"] = re.sub(r"[　 ]{2,}", "　", b["t"])
         if b["k"] == "h" and b["l"] <= 4 and re.match(r"[第0-9０-９]", b["t"]):
             b["t"] = re.sub(r"^(第[0-9０-９一二三四五六七八九十]+) ?([部章節])[　 ]*", r"\1\2　", b["t"]).strip("　 ")
             no, _, name = b["t"].partition("　")
             b["t"] = f"{no}　{re.sub(r'(?<=[一-龥ぁ-んァ-ヶ])　+(?=[一-龥ぁ-んⅠ-Ⅲ])', '', name)}".strip("　")   # 「音　楽　Ⅰ」のような字間の空き
+        if b["k"] == "h" and b["l"] == 2 and b["t"][0] == "序":
+            b["t"] = "序章"
         if b["k"] == "x" and out and out[-1]["k"] == "x" and out[-1]["p"] == b["p"]:
             continue
         out.append(b)
@@ -296,7 +321,8 @@ def sections(blocks: list[dict], parts: list[str]) -> list[dict]:
             lv = b.get("l", 0)
             if b["k"] == "h" and 2 <= lv <= 5:
                 if lv == 2:
-                    m = int(re.search(r"[0-9]+", b["t"].translate(str.maketrans("０１２３４５６７８９", "0123456789"))).group())
+                    found = re.search(r"[0-9]+", b["t"].translate(str.maketrans("０１２３４５６７８９", "0123456789")))
+                    m = int(found.group()) if found else 0   # 序章
                     part, no = part + (m < no), m
                 lv = 3.5 if lv == 3 and b["t"][0] in "〔［" else 5.5 if lv == 5 and b["t"][0] in "(（⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽" else lv
                 now = {k: b["t"] if k == lv else "" if k > lv else v for k, v in now.items()}
@@ -379,7 +405,7 @@ def download(book: dict) -> Path:
 
 
 def import_one(book: dict) -> tuple[str, int, int]:
-    secs = sections(convert(download(book), book["first"], book["last"], book.get("formula", False)), book.get("parts", []))
+    secs = sections(convert(download(book), book["first"], book["last"], book.get("formula", False), book.get("large", False)), book.get("parts", []))
     DATA.mkdir(parents=True, exist_ok=True)
     body = ",\n".join(json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in secs)   # 差分を読めるよう、1節1行にする
     (DATA / f"{book['id']}.json").write_text(f'{{"id":"{book["id"]}","sections":[\n{body}\n]}}\n', "utf-8", newline="\n")

@@ -8,7 +8,7 @@ const cell = (g: string, s: string, c: string) => coverage.find((x) => x.group =
   <h1>載っているもの・いないもの</h1>
   <p class="lead">何が載っていて、何をまだ調べていないかを示します。目録には{docs.length}件あり、うち{meta.stats.documents_pending_review}件は権利を確認している途中です。</p>
   <p class="legend"><span class="st-text">本文あり</span><span class="st-located">所在を確認（件数）</span><span class="st-issued">発行・公表を確認（見られる場所は未調査）</span><span class="st-continued">改訂なし（前の版が続いた時期）</span><span class="st-unsurveyed">未調査</span><span>公表待ち</span></p>
-  <p>本文を読めるのは、1958〜1978年の小・中・高の学習指導要領9件、1964年の幼稚園教育要領と盲学校・聾学校（小学部）の学習指導要領、1989年改訂以降の学習指導要領、2017・2018年改訂の<a href={href("/commentary/")}>解説</a>（小・中・高）です。</p>
+  <p>本文を読めるのは、1958〜1978年の小・中・高の学習指導要領9件、1964年の幼稚園教育要領と盲学校・聾学校（小学部）の学習指導要領、1989年改訂以降の学習指導要領、2017・2018年改訂の<a href={href("/commentary/")}>解説</a>（幼・小・中・高）です。</p>
   {meta.categories.map((c) => <><h2>{c}</h2><div class="table"><table class="cov"><thead><tr><th>年代</th>{meta.schools.map((s) => <th>{s}</th>)}</tr></thead><tbody>
     {meta.groups.map((g) => <tr><th><a href={href(`/archive/${g.id}/`)}>{g.label}</a></th>{meta.schools.map((s) => { const x = cell(g.id, s, c); return <td class={`st-${x.state}`} title={x.note}>{x.state === "located" ? `${x.count}件` : x.state === "text" ? `本文・${x.count}件` : name[x.state]}</td>; })}</tr>)}
   </tbody></table></div></>)}

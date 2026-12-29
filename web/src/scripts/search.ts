@@ -1,7 +1,7 @@
 import { normalize, ranges } from "../lib/normalize.ts";
 import { cite } from "../lib/cite.ts";
 import { YEARS } from "../lib/count.ts";
-import { ERAS, NOW, SCHOOLS, schoolName, shortPath, subjectLabel } from "../lib/labels.ts";
+import { bookTitle, ERAS, NOW, SCHOOLS, schoolName, shortPath, subjectLabel } from "../lib/labels.ts";
 import { kwic, type Found, type Line } from "../lib/kwic.ts";
 import { excluded, groups, isCode, matchParas, matchRows, toParas, type Para, type Row } from "../lib/match.ts";
 import { officialWords } from "../lib/words.ts";
@@ -148,7 +148,7 @@ function render(push = false) {
 let fallback: string | null = null;
 let total = 0;
 const clear = () => { drawn = ""; $("#listbar").hidden = true; list.replaceChildren(); more.hidden = true; };
-const SHORT: Record<string, string> = { 小学校: "小", 中学校: "中", 高等学校: "高" };
+const SHORT: Record<string, string> = { 幼稚園: "幼", 小学校: "小", 中学校: "中", 高等学校: "高" };
 /** 解説は全部で数百万字あるので、学校か冊を選んだときに、その分だけ読み込む。 */
 function renderCommentary(words: string[], exact: boolean) {
   eraStrip(null);
@@ -190,7 +190,7 @@ function paraCard(p: Para, ts: string[]) {
     el("span", { class: "crumbs" }, p.heads),
     el("span", { class: "hit-text" }, ...mark(excerpt(p.text, ts), ts))),
     el("div", { class: "acts" }, noteButton(id, () => ({ id, path: `${path}#b${p.at}`, head: `${p.school}　解説　${p.name}`, where: p.heads, text: p.text,
-      cite: `「${p.text}」（${p.school}学習指導要領解説 ${p.name}、${p.heads}）\n出典: 文部科学省 ${b.url} を加工\n${location.origin}${base}${path}#b${p.at}` }))));
+      cite: `「${p.text}」（${bookTitle(p)}、${p.heads}）\n出典: 文部科学省 ${b.url} を加工\n${location.origin}${base}${path}#b${p.at}` }))));
 }
 const rowFound = (r: Row): Found => { const e = eds.get(r.editions.at(-1)!)!; return { text: r.text.trim(), head: `${label(e)} ${e.school} ${subjectLabel(r.subject[2])}${r.grade && ` ${r.grade}年`}`, where: shortPath(r.path), path: `/document/${e.id}/${r.subject[0]}/#c${r.code}` }; };
 /** 言葉を中央にそろえた用例。 */

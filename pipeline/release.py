@@ -210,11 +210,24 @@ def build() -> dict:
         "textbook_units": len(tb["units"]), "textbook_links": sum(unit_count.values()),
         "documents_pending_review": sum(d["publication"] == "pending_review" for d in docs),
     }
+    write("translations.json", translations(per_edition))
     write("next.json", json.loads((MANIFEST / "next-revision.json").read_text("utf-8")))
     write("meta.json", {"stats": stats, "known_source": known["source"], "groups": [dict(zip(("id", "label", "from", "to", "note"), g)) for g in catalog.GROUPS],
                         "schools": catalog.SCHOOLS, "categories": catalog.CATEGORIES, "search": search_files,
                         "sources": fetch.sources(), "services": services})
     return stats
+
+
+def translations(per_edition: dict) -> list[dict]:
+    """文部科学省が公開している英訳（仮訳）へのリンク。英文そのものは出力しない。"""
+    items = json.loads((MANIFEST / "translations.json").read_text("utf-8"))["items"]
+    for t in items:
+        slugs = {lod.slug_of(v[0]["c"]) for v in per_edition[t["edition"]].values()}
+        if t["subject"] is not None and t["subject"] not in slugs:
+            raise ValueError(f"英訳の対応先がありません: {t['edition']} {t['title']}")
+        if not t["url"].startswith("https://www.mext.go.jp/"):
+            raise ValueError(f"文部科学省以外の英訳: {t['url']}")
+    return items
 
 
 def write_commentary(gate: Gate, per_edition: dict) -> dict[tuple[str, str], str]:

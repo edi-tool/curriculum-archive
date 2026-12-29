@@ -165,6 +165,21 @@
     "note": "告示の本文は著作権法第13条第2号により権利の目的とならない。掲載ページの編集部分は、文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）に従う。数式の画像は掲載せず、原典を参照と示す。"
   },
   {
+    "decision_id": "RD-MEXT-KAISETSU-YO",
+    "asset_id": "MEXT-KAISETSU-YO",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "PDL-1.0",
+    "evidence_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "attribution": "文部科学省「幼稚園教育要領解説（平成30年2月）」 https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm を加工して作成",
+    "decided_on": "2026-12-29",
+    "decided_by": "リポジトリ所有者の依頼（幼稚園の解説は本文を掲載する）に基づく記録。公開はPRのマージで所有者が確定する",
+    "note": "文部科学省ウェブサイト利用規約（公共データ利用規約第1.0版に準拠、CC BY 4.0互換）による。解説は告示ではないため、著作権法第13条は根拠にしない。この冊に図・写真・表・付録・協力者名簿はなく、表紙と目次を除く全文を載せる。ふりがなは省く。対象の冊と範囲は manifest/commentary.json。"
+  },
+  {
     "decision_id": "RD-MEXT-KAISETSU-SHO",
     "asset_id": "MEXT-KAISETSU-SHO",
     "status": "approved",

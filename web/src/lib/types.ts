@@ -9,6 +9,8 @@ export interface Edition {
 /** [PDFのページ, 種類（h見出し t文 q指導要領の引用 x省いた図表）, 見出しの段, 文, 引用元の「教科#コード」] */
 export type Block = [page: number, kind: "h" | "t" | "q" | "x", level: number, text: string, source?: string];
 export interface Commentary { id: string; school: string; name: string; edition: string; subjects: string[]; url: string; parts: string[] | null; formula: boolean | null; retrieved_on: string; chars: number; linked: number; sections: { n: number; h: string[]; p: number }[] }
+/** 文部科学省の英訳（仮訳）へのリンク。subject が null のものは、版の全体か前文にあたる。 */
+export interface Translation { edition: string; subject: string | null; title: string; url: string; found_at: string | null }
 export interface Doc {
   id: string; title: string; year: number | null; year_note: string; date: string | null; group: string | null; schools: string[];
   category: string; type: string; format: string; url: string; found_at: string | null; access: string; publication: string;

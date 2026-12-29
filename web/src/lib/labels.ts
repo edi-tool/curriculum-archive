@@ -23,3 +23,7 @@ export const glyph = (name: string) => GLYPH[name.replace(/[(（].*/, "")] ?? na
 export const subjectLabel = (name: string) => name.replace("特別の教科道徳", "道徳（特別の教科）").replace("(共通)", "（全体に関わること）").replace(/^各教科$/, "各教科（全体に関わること）").replace("(専門)", "（専門教科）").replace(/\((小学部|中学部)\)/, "（$1）");
 /** 改称した教科等。版を切り替えるときに同じものとして扱う。 */
 export const sameSubject = (a: string, b: string) => a === b || [["道徳", "特別の教科道徳"], ["総合的な学習の時間", "総合的な探究の時間"], ["養護・訓練", "自立活動"], ["内容", "ねらい及び内容", "ねらい及び内容等"], ["指導および指導計画作成上の留意事項", "指導計画作成上の留意事項"], ["各教科", "各教科(共通)"]].some((g) => g.includes(a) && g.includes(b));
+/** 解説の冊の呼び名。幼稚園は1冊だけで、教科ごとに分かれていない。 */
+type Book = { school: string; name: string };
+export const bookName = (b: Book) => (b.school === "幼稚園" ? "幼稚園" : `${b.school} ${b.name}`);
+export const bookTitle = (b: Book) => (b.school === "幼稚園" ? b.name : `${b.school}学習指導要領解説 ${b.name}`);
