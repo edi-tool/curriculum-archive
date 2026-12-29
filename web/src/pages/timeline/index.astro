@@ -3,6 +3,9 @@ import Base from "../../layouts/Base.astro";
 import DocList from "../../layouts/DocList.astro";
 import { coverage, docs, editions, href, meta } from "../../lib/data.ts";
 import { inForce, isPartial, SCHOOLS } from "../../lib/labels.ts";
+/** 本文を載せていない資料の数（昭和期の特別支援学校は、一部の版だけ本文がある）。 */
+const rest = (g: string, s: string) => g === "1958" && s === "特支" ? docs.filter((d) => d.group === g && d.category === "指導要領" && d.schools.includes(s) && !d.edition).length : 0;
+const kept = (g: string, s: string) => coverage.find((x) => x.group === g && x.school === s && x.category === "指導要領")!.state === "continued";
 const cross = docs.filter((d) => d.group === null);
 const read = (g: string, s: string) => editions.filter((e) => e.group === g && e.school_short === s && e.has_text && !isPartial(e));
 const links = (g: string, s: string) => coverage.find((x) => x.group === g && x.school === s && x.category === "指導要領")!.count;
@@ -17,11 +20,11 @@ const [span, name] = [(l: string) => l.split(" ")[0], (l: string) => l.split(" "
 ---
 <Base title="版の一覧" description="1947年の最初の学習指導要領から、いまの版、次の改訂まで。時期と学校を選んで読めます。">
   <h1>版の一覧</h1>
-  <p class="lead">年と学校の交わるところを選んでください。「読む」は、このサイトで本文を読めるもの（小・中・高は1958年から）です。「リンク」は、原本を見られる場所やデータベースへ案内します。</p>
+  <p class="lead">年と学校の交わるところを選んでください。「読む」は、このサイトで本文を読めるもの（小・中・高は1958年から、幼稚園は1964年から）です。「リンク」は、原本を見られる場所やデータベースへ案内します。</p>
   <div class="table"><table class="eragrid"><thead><tr><th>時期</th>{SCHOOLS.map(([, n]) => <th>{n}</th>)}</tr></thead><tbody>
     {meta.groups.map((g) => <tr><th><a href={href(`/archive/${g.id}/`)}>{name(g.label)}</a><span class="muted">{span(g.label)}</span></th>{SCHOOLS.map(([s]) => {
       const es = read(g.id, s), n = links(g.id, s);
-      return <td>{es.length ? es.map((e) => <a class="read" href={href(`/document/${e.id}/`)}>{s === "特支" ? e.school.replace("特別支援学校 ", "") : "読む"}</a>) : n ? <a class="where" href={href(`/archive/${g.id}/`)}>リンク {n}件</a> : <span class="muted">{g.id === "2026" ? "公表待ち" : "未調査"}</span>}</td>; })}</tr>)}
+      return <td>{es.length ? es.map((e) => <a class="read" href={href(`/document/${e.id}/`)}>{s === "特支" ? e.school.replace("特別支援学校 ", "") : "読む"}</a>).concat(rest(g.id, s) ? [<a class="where" href={href(`/archive/${g.id}/`)}>ほか {rest(g.id, s)}件</a>] : []) : n ? <a class="where" href={href(`/archive/${g.id}/`)}>リンク {n}件</a> : <span class="muted">{g.id === "2026" ? "公表待ち" : kept(g.id, s) ? "改訂なし" : "未調査"}</span>}</td>; })}</tr>)}
   </tbody></table></div>
   <p class="muted">途中の一部改正や、解説・答申・通知は、時期の名前を押すと見られます。「未調査」は、資料がないという意味ではありません。</p>
   <section id="inforce"><h2>その年に使われていた版</h2>

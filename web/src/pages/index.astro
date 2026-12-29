@@ -5,27 +5,59 @@ import { editions, href, meta, pairs, read } from "../lib/data.ts";
 import type { Next } from "../lib/types.ts";
 import { NOW, SCHOOLS, subjectLabel } from "../lib/labels.ts";
 import { countWord, LONG_RUN, showRate } from "../lib/count.ts";
-import { toRows, type CourseFile } from "../lib/match.ts";
+import { matchRows, toRows, type CourseFile } from "../lib/match.ts";
 import { normalize } from "../lib/normalize.ts";
+import { EXAMPLES } from "../lib/words.ts";
+import { sides } from "../lib/diff.ts";
+import { trace, type MatchRow } from "../lib/history.ts";
+import type { Section } from "../lib/types.ts";
 const now = SCHOOLS.map(([k, name]) => ({ k, name, es: editions.filter((e) => e.group === NOW && e.school_short === k && e.has_text) }));
 const next = read<Next>("next.json");
-const ex = ["分数", "かけ算", "敬語", "プログラミング", "防災", "いじめ", "運動会"];
 const n = { 小: 6, 中: 3 } as Record<string, number>;
 const pair = pairs.find((p) => p.id === "elementary-2008-2008__elementary-2017-2017")!;
 const picks = ["国語", "算数", "理科", "社会"].map((s) => pair.subjects.find((x) => x.name === s)!);
 const rows = meta.search.filter((x) => LONG_RUN.includes(x.short)).flatMap((x) => toRows(read<CourseFile>(`search/${x.course}.json`), x.short, x.group));
+const latest = rows.filter((r) => r.era === NOW);
+const ex = EXAMPLES.map((ws) => ws.filter((w) => matchRows(latest, w).length > 0)).filter((ws) => ws.length > 0);
 const charts = ["主体的", "コンピュータ", "体験", "能率"].map((word) => { const counts = countWord(rows, normalize(word)); return { word, counts, max: Math.max(...counts.map((c) => c.rate)) }; });
+// 7つの版から機械で選んだ、似た項目の候補。上の帯で順に見せる（小学校算数 2年）
+const TOLD = "8250223321100000", from = editions.find((e) => e.id === "elementary-2017-2017")!;
+const told = (await trace(editions, pairs, {
+  sections: async (e, s) => read<{ sections: Section[] }>(`text/${e}/${s}.json`).sections,
+  rows: async (p, s) => read<{ rows: MatchRow[] }>(`compare/${p}/${s}.json`).rows,
+}, from, from.subjects.find((s) => s.name === "算数")!.slug, TOLD)).filter((s) => s.section)
+  .map((s, i, all) => ({ year: s.edition.date.slice(0, 4), ops: i ? sides(all[i - 1]!.section!.t.trim(), s.section!.t.trim())[1] : [["=", s.section!.t.trim()] as const] }));
 const sample = "8250243241100000";   // 小学校算数 4年「面積の単位」
 ---
 <Base>
   <section class="hero" slot="hero"><div class="wrap">
-    <h1>学習指導要領を、ふだんの言葉で探す</h1>
+    <div class="hero-main">
+    <h1>学習指導要領を、<wbr />ふだんの言葉で探す</h1>
     <p class="lead">学校で何を、どの学年で教えることになっているか。国が定めた文章を、1958年の版からいまの版まで読めます。</p>
     <form class="search" action={href("/search/")} role="search">
       <input type="search" name="q" aria-label="調べたい言葉" placeholder="例：かけ算" autocomplete="off" />
       <button class="btn primary">探す</button>
     </form>
-    <ul class="examples" aria-label="検索の例">{ex.map((q) => <li><a class="pill" href={href(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a></li>)}</ul>
+    <ul class="examples" id="ex" aria-label="検索の例">{ex.map((ws) => <li data-words={ws.join(" ")}><a class="pill" href={href(`/search/?q=${encodeURIComponent(ws[0]!)}`)}>{ws[0]}</a></li>)}<li><button type="button" class="more" id="ex-more" hidden>ほかの言葉</button></li></ul>
+    <script is:inline>
+      // 検索の例を入れ替える。表示される前に選ぶので、ちらつかない。動かない環境では、各行の先頭の言葉が出る
+      (() => {
+        const more = document.getElementById("ex-more"), items = [...document.querySelectorAll("#ex [data-words]")];
+        const swap = (again) => items.forEach((li) => {
+          const a = li.firstElementChild, words = li.dataset.words.split(" ").filter((w) => !again || w !== a.textContent);
+          const w = words[Math.floor(Math.random() * words.length)];
+          if (w) { a.textContent = w; a.search = "?q=" + encodeURIComponent(w); }
+        });
+        more.hidden = false; more.onclick = () => swap(true); swap(false);
+      })();
+    </script>
+    </div>
+    <figure class="told" id="told">
+      <figcaption>「時間」は、こう書かれてきた<span>小学校 算数。各版から似た文を機械で選んだ候補です</span></figcaption>
+      <div class="told-stage">{told.map((s, i) => <p data-i={i} class:list={[i === told.length - 1 && "now"]}><strong>{s.year}</strong><span class="told-text">{s.ops.map(([k, t]) => k === "+" ? <em>{t}</em> : t)}</span></p>)}</div>
+      <div class="told-years" role="group" aria-label="年を選ぶ" hidden>{told.map((s, i) => <button type="button" data-i={i} aria-pressed={i === told.length - 1 ? "true" : "false"}>{s.year}</button>)}</div>
+      <p class="told-foot"><button type="button" id="told-play" hidden>止める</button><a href={href(`/history/?ed=${from.id}&code=${TOLD}`)}>並べて読む</a></p>
+    </figure>
   </div></section>
 
   <section id="picker">
@@ -40,19 +72,18 @@ const sample = "8250243241100000";   // 小学校算数 4年「面積の単位�
 
   <section>
     <h2>言葉の移り変わり</h2>
-    <p class="lead">その言葉は、いつから、どのくらい使われてきたのか。小・中・高の学習指導要領を、1958年から版ごとに数えました。</p>
+    <p class="lead">その言葉は、いつから、どのくらい使われてきたのか。小・中・高の学習指導要領を、1958年から版ごとに数えました。数字は1万字あたりの回数です。</p>
     <div class="charts four">{charts.map((c) => <figure class="wordchart"><figcaption><h3>{c.word}</h3></figcaption><ol class="bars">{c.counts.map((x) => <li><a href={href(`/words/?w=${encodeURIComponent(c.word)}`)} aria-label={`${x.era === NOW ? "いまの" : `${x.era}年の`}版：1万字あたり${x.rate.toFixed(2)}回`}><span class="n">{showRate(x.rate)}</span><span class="bar" style={`--h:${x.n ? Math.max(0.02, x.rate / c.max) : 0}`}></span><span class="y">{x.era === NOW ? "いま" : x.era}</span></a></li>)}</ol></figure>)}</div>
-    <p class="muted">数字は1万字あたりの回数です。</p>
     <form class="search" action={href("/words/")}><input type="search" name="w" aria-label="移り変わりを見たい言葉" placeholder="例：体験　観察" autocomplete="off" /><button class="btn">数える</button></form>
   </section>
 
   <section>
     <h2>知りたいことから選ぶ</h2>
     <ul class="ways">
-      <li><a href={href("/compare/")}>改訂で何が変わった？</a><p>前の版と左右に並べ、変わった言葉に色をつけます。</p><ul class="examples">{picks.map((s) => <li><a class="pill" href={href(`/compare/?pair=${pair.id}&subject=${s.slug}`)}>小学校 {subjectLabel(s.name)}</a></li>)}</ul></li>
+      <li><a href={href("/compare/")}>改訂で何が変わった？</a><p>好きな2つの年を選んで並べ、変わった言葉に色をつけます。</p><ul class="examples">{picks.map((s) => <li><a class="pill" href={href(`/compare/?pair=${pair.id}&subject=${s.slug}`)}>小学校 {subjectLabel(s.name)}</a></li>)}</ul></li>
       <li><a href={href(`/history/?ed=elementary-2017-2017&code=${sample}`)}>この項目は、昔はどう書かれていた？</a><p>1つの項目を、1958年までさかのぼって並べます。本文や検索結果の「移り変わり」から開けます。リンク先は、小学校算数「面積の単位」の例です。</p></li>
       <li><a href={href("/commentary/")}>この文はどういう意味？</a><p>文部科学省の解説を、小・中・高の教科ごとに読めます。</p></li>
-      <li><a href={href("/timeline/")}>昔の版を読みたい</a><p>1947年の最初の版から、時期と学校で選べます。小・中・高は1958年から本文があります。</p></li>
+      <li><a href={href("/timeline/")}>昔の版を読みたい</a><p>1947年の最初の版から、時期と学校で選べます。小・中・高は1958年から、幼稚園は1964年から本文があります。</p></li>
       <li><a href={href("/next/")}>次はどう変わる？</a><p>2026年12月24日に出た答申を、気になるテーマのページから開けます。</p><ul class="examples">{next.themes.slice(0, 5).map((t, i) => <li><a class="pill" href={href(`/next/#t${i + 1}`)}>{t.title}</a></li>)}</ul></li>
     </ul>
   </section>
@@ -61,4 +92,4 @@ const sample = "8250243241100000";   // 小学校算数 4年「面積の単位�
     <p class="lead">全国の学校で教育課程（カリキュラム）を組むときの基準として、国が定めている文章です。教科ごとの目標や内容が書かれ、およそ10年ごとに改訂されてきました。</p>
     <p class="muted">本文は{meta.stats.editions_with_text}の版、のべ{meta.stats.sections!.toLocaleString()}項目を収めています。<a href={href("/coverage/")}>載っているもの・いないもの</a></p></section>
 </Base>
-<script>import "../scripts/picker.ts";</script>
+<script>import "../scripts/picker.ts"; import "../scripts/told.ts";</script>

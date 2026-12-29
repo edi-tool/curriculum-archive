@@ -56,6 +56,7 @@ function render() {
   status.textContent = parts.size < YEARS.length ? `本文を読み込んでいます…（${parts.size}／${YEARS.length}）` : "棒を押すと、その版で使われている文を見られます。棒の高さは言葉ごとの最大に合わせています。";
   $("#save").hidden = parts.size < YEARS.length;
   const rows = [...parts.values()].flat();
+  charts.classList.toggle("ready", parts.size === YEARS.length);
   charts.replaceChildren(...ws.map((w) => chart(w.word, w.norm, rows)));
 }
 $("#words-form").addEventListener("submit", (e) => { e.preventDefault(); state.w = input.value.trim(); go(); });

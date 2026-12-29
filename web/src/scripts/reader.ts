@@ -128,9 +128,8 @@ if (bar) {
 const jump = () => { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.classList.contains("sec")) { if (t.hidden) grade(""); select(t, true); }; };
 addEventListener("hashchange", jump);
 jump();
-// いま読んでいる場所を目次に示す。せまい画面では目次をたたんでおく
-const toc = document.querySelector<HTMLDetailsElement>(".toc details[open]"), links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".toc a[data-g], .toc a[href^='#']")].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
-if (toc && matchMedia("(max-width: 900px)").matches) toc.open = false;
+// いま読んでいる場所を目次に示す
+const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".toc a[data-g], .toc a[href^='#']")].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
 const heads = [...links.keys()].map((id) => document.getElementById(id)!).filter(Boolean);
 let queued = false;
 const spy = () => {
