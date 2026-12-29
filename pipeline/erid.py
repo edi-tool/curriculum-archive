@@ -1,6 +1,5 @@
 """ブラウザーで手動保存した国研の旧学習指導要領を変換する。通信は行わない。"""
 
-import json
 import re
 
 from . import CACHE, catalog, historical
@@ -9,14 +8,38 @@ from .rights import Gate
 _CHAPTER_FILE = re.compile(r"chap([1-4])(?:-(\d+))?\.htm")
 _HEADING = re.compile(r"^第\s*\d+\s*([章節款])\s*(.+)$")
 _ARCHIVE = "https://warp.ndl.go.jp/web/20251203100946/"
-_SEPARATE_NOTICE = {
-    "SRC-0325": "○文部省告示第273号",
-    "SRC-0338": "○文部省告示第189号",
+# 章の後ろに併載された、告示本文ではない部分の始まり。
+_SEPARATE = {
+    "SRC-0325": ("chap4.htm", "○文部省告示第273号"),
+    "SRC-0338": ("chap4.htm", "○文部省告示第189号"),
+    "SRC-0319": ("chap3.htm", "Ⅱ学校教育法（抄），学校教育法施行規則（抄）"),
 }
+# 表紙・目次、改訂の要点や学校教育法を収録した付録、国研による修正情報。
+_NOT_TEXT = {"index.htm", "app.htm", "kyoikuhou.htm", "errata.html"}
+# 番号のない見出し（幼稚園教育要領の6領域と、施行期日）
+_PLAIN_HEADS = {"SRC-0320": {"健康", "社会", "自然", "言語", "音楽リズム", "絵画製作"}}
 _SLUGS = historical.SLUGS | {
     "特別教育活動": "tokubetsu-kyoiku", "学校行事等": "gyoji",
     "各教科以外の教育活動": "kyoiku-katsudo", "英語": "eigo",
+    "律唱": "rissho", "内容": "naiyo", "指導および指導計画作成上の留意事項": "keikaku",
 }
+
+
+class _Blocks(historical.Blocks):
+    """国研のページは、字下げに ul・dir・blockquote を使う。前後の項目が1行につながらないように、そこでも区切る。"""
+    _INDENT = ("ul", "ol", "dir", "blockquote")
+
+    def _cut(self, tag):
+        if tag in self._INDENT and self.table is None and not self.skip:
+            self.flush()
+
+    def handle_starttag(self, tag, attrs):
+        self._cut(tag)
+        super().handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        self._cut(tag)
+        super().handle_endtag(tag)
 
 
 def compact(text: str) -> str:
@@ -36,35 +59,40 @@ def chapter_blocks(path) -> list[tuple]:
     # 画像・ページのナビゲーション類から表示文を取り込まない。
     contents = re.sub(r"(?is)<!--.*?-->|<(script|style)\b[^>]*>.*?</\1\s*>", "", body[1])
     contents = re.sub(r"(?is)<img\b[^>]*>", "", contents)
-    parser = historical.Blocks()
+    parser = _Blocks()
     parser.feed(contents)
     parser.close()
     parser.flush()
     return [b for b in parser.out if b[0] != "t" or any(c["x"] for r in b[2] for c in r)]
 
 
-def read_subjects(folder, original: str, kind: str, school: str) -> list[dict]:
-    state_file = "state.json" if kind == "text" else "fetch-state.json"
-    done = json.loads((folder / state_file).read_text("utf-8-sig"))["done"]
-    base = original.rsplit("/", 1)[0] + "/"
-    links = dict.fromkeys(u.split("#", 1)[0] for u in done[original]["links"] if u.startswith(base))
+def chapter_files(folder, kind: str) -> dict[str, str]:
+    """目次に載っている順の {ページ名: 保存ファイル名}。目次にあるのに保存されていない章があれば止める。"""
+    if kind == "text":
+        pages = [f"{p.stem}.htm" for p in folder.glob("chap*.txt")]
+        saved = {p: p.replace(".htm", ".txt") for p in pages}
+        pages.sort(key=lambda p: [int(n) for n in re.findall(r"\d+", p)])
+    else:
+        index = (folder / "00-index.htm").read_text("utf-8-sig")
+        pages = list(dict.fromkeys(re.findall(r'(?i)href="([\w-]+\.html?)(?:#[^"]*)?"', index)))
+        saved = {p.name[3:]: p.name for p in folder.glob("[0-9][0-9]-chap*.htm")}
+    pages = [p for p in pages if p not in _NOT_TEXT]
+    if set(pages) != set(saved):
+        raise ValueError(f"目次と保存ファイルが一致しません: {folder.name} {sorted(set(pages) ^ set(saved))}")
+    return {p: saved[p] for p in pages}
+
+
+def read_subjects(folder, kind: str, school: str) -> list[dict]:
     subjects: dict[str, dict] = {}
-    for url in links:
-        page = url.removeprefix(base)
-        if page in ("index.htm", "app.htm"):
-            # 表紙・目次と、改訂の要点や学校教育法施行規則を収録した別冊付録を除く。
-            continue
+    for page, file in chapter_files(folder, kind).items():
         part = _CHAPTER_FILE.fullmatch(page)
         if not part:
-            raise ValueError(f"章の範囲を確認できません: {url}")
-        file = done[url]["file"]
-        if not re.fullmatch(r"(?:\d{2}-)?chap[1-4](?:-\d+)?\.(?:htm|txt)", file):
-            raise ValueError(f"保存ファイル名が不正です: {file}")
+            raise ValueError(f"章の範囲を確認できません: {folder.name}/{page}")
         body = chapter_blocks(folder / file)
 
-        # 第4章の後ろに併載された経過措置の別告示を除く。
-        if page == "chap4.htm" and folder.name in _SEPARATE_NOTICE:
-            notice = _SEPARATE_NOTICE[folder.name]
+        # 経過措置の別告示や、法令の抜粋を除く。
+        if folder.name in _SEPARATE and page == _SEPARATE[folder.name][0]:
+            notice = _SEPARATE[folder.name][1]
             end = next(i for i, (_, _, t) in enumerate(body) if isinstance(t, str) and compact(t) == notice)
             body = body[:end]
         first = body[0][2]
@@ -89,7 +117,12 @@ def read_subjects(folder, original: str, kind: str, school: str) -> list[dict]:
         if school == "UpperSecondary" and name in ("体育", "音楽", "美術", "英語", "理数"):
             name += "(専門)"
         slug = _SLUGS.get(name, page.removesuffix(".htm"))
-        blocks = [(k, level, value) if k != "p" else heading(value) for k, level, value in body]
+        plain = _PLAIN_HEADS.get(folder.name, set()) | {"施行期日"}
+        blocks = [(k, level, value) if k != "p" else ("h", 1, value) if compact(value) in plain else heading(value) for k, level, value in body]
+        for name, first, blocks in split_sections(name, first, blocks) if folder.name == "SRC-0319" and page == "chap3.htm" else ():
+            subjects[_SLUGS[name]] = {"name": name, "head": first, "body": blocks}
+        if folder.name == "SRC-0319" and page == "chap3.htm":
+            continue
         if slug in subjects and chapter != "1":
             raise ValueError(f"教科等の識別子が重複しています: {slug}")
         if slug in subjects:
@@ -100,6 +133,18 @@ def read_subjects(folder, original: str, kind: str, school: str) -> list[dict]:
         raise ValueError(f"告示本文がありません: {folder.name}")
     return [{"slug": slug, "name": s["name"], "sections": historical.sections(slug, [s["head"]], s["body"])}
             for slug, s in subjects.items()]
+
+
+def split_sections(name: str, first: str, blocks: list[tuple]) -> list[tuple]:
+    """1ページに複数の節がある章を、節ごと（道徳、特別教育活動、学校行事等）に分ける。"""
+    out: list[tuple] = []
+    for b in blocks:
+        head = _HEADING.fullmatch(b[2]) if b[0] == "h" else None
+        if head and head[1] == "節":
+            out.append((compact(head[2]), b[2], []))
+        else:
+            out[-1][2].append(b)
+    return out
 
 
 def heading(text: str) -> tuple:
@@ -122,7 +167,7 @@ def import_all() -> dict[str, tuple[int, int]]:
     for e in editions:
         asset = e["asset"]
         original = records[asset]["source_url"]
-        subjects = read_subjects(CACHE / "erid" / asset, original, e["erid"], e["new"]["course"])
+        subjects = read_subjects(CACHE / "erid" / asset, e["erid"], e["new"]["course"])
         editions_data.append({"id": e["id"], "asset": asset, "source": _ARCHIVE + original,
                               "abridged": False, "subjects": subjects})
     return {d["id"]: historical.write_edition(d) for d in editions_data}

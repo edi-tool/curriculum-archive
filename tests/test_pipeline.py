@@ -6,7 +6,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from pipeline import MANIFEST, SCHEMAS, align, catalog, commentary, fetch, historical, lod, release
+from pipeline import MANIFEST, SCHEMAS, align, catalog, commentary, erid, fetch, historical, lod, release
 from pipeline.audit import SENTINEL, audit
 from pipeline.normalize import normalize
 from pipeline.rights import Gate, RightsError
@@ -111,6 +111,35 @@ def test_historical_text_has_no_markup_or_page_furniture(old):
         for sub in d["subjects"]:
             for s in sub["sections"]:
                 assert s["t"] and not re.search(r"<[a-z/]|&[a-z]+;|お問合せ先|ページの先頭に戻る|登録：", s["t"]), s
+
+
+def test_editions_of_1964_hold_only_the_notice(old):
+    """1964年の3件は告示本文だけを持ち、併録された法令の抜粋や国研の修正情報を持たない。"""
+    ids = {"kindergarten-1964-1964", "snes-blind-elementary-1964-1964", "snes-deaf-elementary-1964-1964"}
+    assert ids <= set(old)
+    for i in ids:
+        texts = [s["t"] for sub in old[i]["subjects"] for s in sub["sections"]]
+        assert not any(re.search(r"法律第\s*[0-9０-９]+号|文部省令第|（抄）|正誤|底本|官報", t) for t in texts)
+    names = {i: [s["name"] for s in old[i]["subjects"]] for i in ids}
+    assert names["kindergarten-1964-1964"] == ["総則", "内容", "指導および指導計画作成上の留意事項"]
+    assert "律唱" in names["snes-deaf-elementary-1964-1964"] and "音楽" in names["snes-blind-elementary-1964-1964"]
+
+
+def test_erid_items_are_not_joined(old):
+    """字下げで区切られた項目を、1行につなげない。"""
+    for e in historical.editions():
+        if "erid" in e:
+            ts = [s["t"] for sub in old[e["id"]]["subjects"] for s in sub["sections"] if "tb" not in s]
+            assert not [t for t in ts if re.search(r"[。標容] [（(][0-9０-９ア-ン]+[）)]　", t)]
+
+
+def test_erid_import_stops_when_a_chapter_is_missing(tmp_path):
+    (tmp_path / "00-index.htm").write_text('<a href="chap1.htm">1</a><a href="chap2.htm">2</a><a href="errata.html">x</a>', "utf-8")
+    (tmp_path / "01-chap1.htm").write_text("<body>", "utf-8")
+    with pytest.raises(ValueError, match="一致しません"):
+        erid.chapter_files(tmp_path, "html")
+    (tmp_path / "02-chap2.htm").write_text("<body>", "utf-8")
+    assert list(erid.chapter_files(tmp_path, "html")) == ["chap1.htm", "chap2.htm"]
 
 
 def test_table_cells_keep_line_breaks(old):

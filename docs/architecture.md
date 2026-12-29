@@ -23,8 +23,8 @@ manifest/source-seed.csv ──(corrections.json)──┐
 - 旧国研データベースの159件とLODの版は、LODが持つAG番号で対応づける。一致した資料には、LODの告示日・官報・国会図書館書誌を引き継ぐ。
 - 解説は、枠で囲んで引かれた学習指導要領の文と、LODの項目の文を照合して結ぶ。LODの `cs:commentaryPage` は、差し替え前のPDFや付録のページを指すものがあり（冊によって1〜3ページのずれ）、高校のものがない。照合できない項目だけ `cs:commentaryPage` のPDFへ案内する。教科書の単元は `cs:originalCosItem`（無ければ `cs:cosItem`）を使う。
 - 旧版の本文にはコードがない。教科の略号と本文のハッシュから作った識別子（例 `sansu-1a2b3c4d`）を使い、コードと混同しない形にする。見出しの段と番号の種類（（1）→ア→（ア）→a）から階層を決める。
-- `uv run python -m pipeline.cli import-erid` は、資料ごとの承認を確認してから、`private_cache/erid/` に手動保存した対象資料を読む。変換対象は `manifest/historical-editions.json` に記録する。
-- 新旧比較は、全面改訂どうしは総当たり、一部改正は前後の版とだけ組にする。旧版と新しい版は教科の名前で対応づけ、改称は `ALIASES` に持つ。
+- `uv run python -m pipeline.cli import-erid` は、資料ごとの承認を確認してから、`private_cache/erid/` に手動保存した対象資料を読む。目次と保存ファイルの章がそろわないときは止める。告示に併録された別告示・法令の抜粋・国研の修正情報は除く。変換対象は `manifest/historical-editions.json` に記録する。
+- 新旧比較は、同じ学校の版を一部改正も含めて総当たりで組にする（画面で好きな2つの年を選べるように）。旧版と新しい版は教科の名前で対応づけ、改称は `ALIASES` に持つ。
 - LODにある版のうち台帳に無いものは、`COS-` で始まるIDで目録に補う。
 - 台帳のあとに原本か書誌を開いて確かめた資料は `manifest/additional-sources.json`（`ADD-`）に足す。対応する改訂の区分（`group`）と発行年（`year`）は別に持ち、1987年の答申は1989年改訂の区分に入れる。
 - 見られる場所は分からないが公表の事実を確かめたもの、改訂がなかったと確かめた時期は、`manifest/known-publications.json` に根拠のURLつきで書く。

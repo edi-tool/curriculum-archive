@@ -343,5 +343,50 @@
     "decided_on": "2026-12-29",
     "decided_by": "リポジトリ所有者",
     "note": "告示本文とその検索用データに限定。国研独自の編集・注記、画像、別告示や付録は対象外。告示日の根拠: https://www.nier.go.jp/kiso/kyouka/PDF/report_05.pdf#page=27"
+  },
+  {
+    "decision_id": "RD-SRC-0320",
+    "asset_id": "SRC-0320",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "著作権法第13条第2号（告示本文）",
+    "evidence_url": "https://laws.e-gov.go.jp/law/345AC0000000048#Mp-At_13",
+    "attribution": "文部省「幼稚園教育要領」（1964-03-23告示）。底本は国立教育政策研究所の学習指導要領データベース（国立国会図書館WARP保存版）。",
+    "decided_on": "2026-12-29",
+    "decided_by": "リポジトリ所有者",
+    "note": "告示本文とその検索用データに限定。国研独自の編集・注記・修正情報、画像、併録された学校教育法等の抜粋は対象外。本文は所有者が手動で保存したもの。告示日・告示番号の根拠: https://erid.nier.go.jp/files/COFS/s38k/index.htm"
+  },
+  {
+    "decision_id": "RD-SRC-0318",
+    "asset_id": "SRC-0318",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "著作権法第13条第2号（告示本文）",
+    "evidence_url": "https://laws.e-gov.go.jp/law/345AC0000000048#Mp-At_13",
+    "attribution": "文部省「盲学校学習指導要領小学部編」（1964-03-23告示）。底本は国立教育政策研究所の学習指導要領データベース（国立国会図書館WARP保存版）。",
+    "decided_on": "2026-12-29",
+    "decided_by": "リポジトリ所有者",
+    "note": "告示本文とその検索用データに限定。国研独自の編集・注記・修正情報、画像、併録された学校教育法等の抜粋は対象外。本文は所有者が手動で保存したもの。告示日・告示番号の根拠: https://erid.nier.go.jp/files/COFS/s38seb/index.htm"
+  },
+  {
+    "decision_id": "RD-SRC-0319",
+    "asset_id": "SRC-0319",
+    "status": "approved",
+    "text_allowed": true,
+    "redistribution_allowed": true,
+    "derivatives_allowed": true,
+    "image_allowed": false,
+    "license": "著作権法第13条第2号（告示本文）",
+    "evidence_url": "https://laws.e-gov.go.jp/law/345AC0000000048#Mp-At_13",
+    "attribution": "文部省「聾学校学習指導要領小学部編」（1964-03-23告示）。底本は国立教育政策研究所の学習指導要領データベース（国立国会図書館WARP保存版）。",
+    "decided_on": "2026-12-29",
+    "decided_by": "リポジトリ所有者",
+    "note": "告示本文とその検索用データに限定。国研独自の編集・注記・修正情報、画像、併録された学校教育法等の抜粋は対象外。本文は所有者が手動で保存したもの。告示日・告示番号の根拠: https://erid.nier.go.jp/files/COFS/s38sed/index.htm"
   }
 ]

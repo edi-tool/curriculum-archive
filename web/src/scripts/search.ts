@@ -16,6 +16,8 @@ const state = { q: "", school: "", era: NOW as string, subject: "", kind: "text"
 const KINDS = ["text", "kaisetsu", "docs"];
 let books: Commentary[] = [], wanted = "", failed = "";
 const paras = new Map<string, Para[]>();
+/** 本文のある版が2つ以上ある学校。1つだけの学校には「移り変わり」を出さない。 */
+const many = new Set<string>();
 let topics: { norm: string; word: string; page: number }[] = [], report = "", rows: Row[] = [], docs: (Doc & { norm: string })[] = [], eds = new Map<string, Edition>(), shown = PAGE, drawn = "";
 /** 読み終えた改訂の時期。いまの版を先に読み、結果を出してから残りを読む。 */
 const loaded = new Set<string>();
@@ -37,7 +39,7 @@ const label = (e: Edition) => `${e.date.slice(0, 4)}年`;
 
 async function load() {
   const [meta, editions] = await Promise.all([getJSON<Meta>("meta.json"), getJSON<Edition[]>("editions.json")]);
-  eds = new Map(editions.map((e) => [e.id, e]));
+  eds = new Map(editions.map((e) => [e.id, e])); for (const e of editions) if (e.has_text && editions.some((x) => x !== e && x.has_text && x.school === e.school)) many.add(e.school);
   const parts = new Map<string, Row[]>();
   const add = async (era: string) => {
     parts.set(era, await loadEra(meta, era));
@@ -224,7 +226,7 @@ function card(r: Row, ts: string[]) {
       el("span", { class: "hit-head" }, el("span", { class: "era" }, label(e)), `${e.school}　${subjectLabel(r.subject[2])}`, r.grade && `　${r.grade}年`),
       crumbs && el("span", { class: "crumbs" }, crumbs),
       el("span", { class: "hit-text" }, ...mark(r.text.trim(), ts))),
-    el("div", { class: "acts" }, el("a", { href: `${base}/history/?ed=${e.id}&code=${r.code}`, class: "act" }, "移り変わり"),
+    el("div", { class: "acts" }, many.has(e.school) && el("a", { href: `${base}/history/?ed=${e.id}&code=${r.code}`, class: "act" }, "移り変わり"),
       noteButton(id, () => ({ id, path, head: `${e.school}　${subjectLabel(r.subject[2])}　${label(e)}`, where: [r.grade && `${r.grade}年`, crumbs].filter(Boolean).join("　"), text: r.text.trim(), cite: cite(r.text, e, r.subject[2], r.code, `${location.origin}${base}${path}`) }))));
 }
 function docCard(d: Doc, ts: string[]) {
