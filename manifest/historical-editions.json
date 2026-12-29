@@ -1,7 +1,16 @@
 {
-  "note": "文部科学省ウェブサイトの旧学習指導要領。LODに版の情報があるものは uri の版に本文を加え、無いものは版の情報も補う。",
+  "note": "文部科学省ウェブサイトおよび手動保存した国研データベースの旧学習指導要領。LODに版の情報があるものは uri の版に本文を加え、無いものは版の情報も補う。",
   "date_evidence": ["https://www.mext.go.jp/a_menu/shotou/ikkan/3/990301.htm", "https://www.mext.go.jp/a_menu/shotou/cs/1320853.htm", "https://www.mext.go.jp/a_menu/shotou/cs/1320953.htm"],
   "editions": [
+    {"id": "elementary-1958-1958", "asset": "SRC-0307", "erid": "html", "new": {"course": "Elementary", "name": "小学校学習指導要領 1958年10月 告示", "date": "1958-10-01", "start": "1961-04-01", "gazette": "昭和33年 文部省告示第80号"}},
+    {"id": "lower-secondary-1958-1958", "asset": "SRC-0308", "erid": "html", "new": {"course": "LowerSecondary", "name": "中学校学習指導要領 1958年10月 告示", "date": "1958-10-01", "start": "1962-04-01", "gazette": "昭和33年 文部省告示第81号"}},
+    {"id": "upper-secondary-1960-1960", "asset": "SRC-0310", "erid": "html", "new": {"course": "UpperSecondary", "name": "高等学校学習指導要領 1960年10月 告示", "date": "1960-10-15", "start": null, "gazette": null}},
+    {"id": "elementary-1968-1968", "asset": "SRC-0325", "erid": "html", "new": {"course": "Elementary", "name": "小学校学習指導要領 1968年7月 告示", "date": "1968-07-11", "start": "1971-04-01", "gazette": null}},
+    {"id": "lower-secondary-1969-1969", "asset": "SRC-0326", "erid": "html", "new": {"course": "LowerSecondary", "name": "中学校学習指導要領 1969年4月 告示", "date": "1969-04-14", "start": "1972-04-01", "gazette": null}},
+    {"id": "upper-secondary-1970-1970", "asset": "SRC-0327", "erid": "html", "new": {"course": "UpperSecondary", "name": "高等学校学習指導要領 1970年10月 告示", "date": "1970-10-15", "start": null, "gazette": null}},
+    {"id": "elementary-1977-1977", "asset": "SRC-0338", "erid": "text", "new": {"course": "Elementary", "name": "小学校学習指導要領 1977年7月 告示", "date": "1977-07-23", "start": "1980-04-01", "gazette": null}},
+    {"id": "lower-secondary-1977-1977", "asset": "SRC-0339", "erid": "html", "new": {"course": "LowerSecondary", "name": "中学校学習指導要領 1977年7月 告示", "date": "1977-07-23", "start": "1981-04-01", "gazette": null}},
+    {"id": "upper-secondary-1978-1978", "asset": "SRC-0340", "erid": "html", "new": {"course": "UpperSecondary", "name": "高等学校学習指導要領 1978年8月 告示", "date": "1978-08-30", "start": null, "gazette": null}},
     {"id": "kindergarten-1989-1989", "page": "old-cs/1322225", "asset": "MEXT-CS-1989", "new": {"course": "Kindergarten", "name": "幼稚園教育要領 1989年3月 告示", "date": "1989-03-15", "start": "1990-04-01", "gazette": "平成元年 文部省告示第23号"}},
     {"id": "kindergarten-1998-1998", "page": "cs/1319940", "asset": "MEXT-CS-1998", "new": {"course": "Kindergarten", "name": "幼稚園教育要領 1998年12月 告示", "date": "1998-12-14", "start": "2000-04-01", "gazette": "平成10年 文部省告示第174号"}},
     {"id": "elementary-1989-1989", "page": "old-cs/1322235", "asset": "MEXT-CS-1989"},

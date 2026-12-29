@@ -97,8 +97,17 @@ def test_historical_ids_are_unique_and_never_look_like_codes(old):
 
 
 def test_historical_text_has_no_markup_or_page_furniture(old):
+    erid = {e["id"]: e["asset"] for e in historical.editions() if "erid" in e}
+    source_urls = {r["record_id"]: r["source_url"] for r in catalog.load_seed()}
+    gate = Gate.load()
     for d in old.values():
-        assert d["source"].startswith("https://www.mext.go.jp/a_menu/shotou/")
+        if d["id"] in erid:
+            assert d["asset"] == erid[d["id"]]
+            assert d["source"].startswith("https://warp.ndl.go.jp/web/")
+            assert d["source"].endswith("/" + source_urls[d["asset"]])
+            assert gate.allows_text(d["asset"])
+        else:
+            assert d["source"].startswith("https://www.mext.go.jp/a_menu/shotou/")
         for sub in d["subjects"]:
             for s in sub["sections"]:
                 assert s["t"] and not re.search(r"<[a-z/]|&[a-z]+;|お問合せ先|ページの先頭に戻る|登録：", s["t"]), s

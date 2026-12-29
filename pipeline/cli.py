@@ -5,7 +5,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import OUT, commentary, fetch, historical, release
+from . import OUT, commentary, erid, fetch, historical, release
 from .audit import audit
 from .rights import Gate
 
@@ -18,6 +18,7 @@ def main() -> int:
     sub.add_parser("fetch", help="版を固定したLODを取得し、SHA-256を照合する")
     sub.add_parser("build", help="権利ゲートを通して公開用データを作る")
     sub.add_parser("import-historical", help="文部科学省の旧学習指導要領を取得し、data/historical に変換する")
+    sub.add_parser("import-erid", help="手動保存した旧学習指導要領を data/historical に変換する")
     c = sub.add_parser("import-commentary", help="文部科学省の学習指導要領解説（PDF）を取得し、data/commentary に変換する（uv run --with pymupdf で動かす）")
     c.add_argument("ids", nargs="*", help="台帳のid。省くと全冊")
     a = sub.add_parser("audit", help="公開物を監査する")
@@ -26,8 +27,9 @@ def main() -> int:
     if args.cmd == "fetch":
         for k, p in fetch.fetch_all().items():
             print(f"{k}\t{p}")
-    elif args.cmd == "import-historical":
-        for k, (n, m) in historical.import_all().items():
+    elif args.cmd in ("import-historical", "import-erid"):
+        importer = historical if args.cmd == "import-historical" else erid
+        for k, (n, m) in importer.import_all().items():
             print(f"{k}\t{n}教科等\t{m}項目")
     elif args.cmd == "import-commentary":
         for k, n, m in commentary.import_all(args.ids):

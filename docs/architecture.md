@@ -12,7 +12,7 @@ manifest/source-seed.csv ──(corrections.json)──┐
 |---|---|
 | `manifest/` | 資料の所在、外部データの版、権利判断。手で管理する正本 |
 | `pipeline/` | 取得、変換、新旧の対応づけ、公開データの生成と監査 |
-| `data/historical/` | 文部科学省の旧学習指導要領（1989年・1998年改訂）を変換した本文。`import-historical` の生成物で、Gitに入れる |
+| `data/historical/` | 旧学習指導要領から変換した本文。文部科学省掲載版は `import-historical`、手動で保存した国研のWARP保存版は `import-erid` で生成し、Gitに入れる |
 | `data/commentary/` | 解説のPDFを変換した本文。`import-commentary` の生成物で、Gitに入れる。対象の冊・本文のページ範囲・PDFのSHA-256は `manifest/commentary.json` |
 | `web/public/data/` | 生成物。Gitには入れない |
 | `web/` | 静的サイト。閲覧ページはHTML、検索と比較はブラウザ内で処理 |
@@ -22,7 +22,8 @@ manifest/source-seed.csv ──(corrections.json)──┐
 - 版の単位は、学習指導要領LODの `CourseOfStudyRevision`（告示と一部改正を区別）。
 - 旧国研データベースの159件とLODの版は、LODが持つAG番号で対応づける。一致した資料には、LODの告示日・官報・国会図書館書誌を引き継ぐ。
 - 解説は、枠で囲んで引かれた学習指導要領の文と、LODの項目の文を照合して結ぶ。LODの `cs:commentaryPage` は、差し替え前のPDFや付録のページを指すものがあり（冊によって1〜3ページのずれ）、高校のものがない。照合できない項目だけ `cs:commentaryPage` のPDFへ案内する。教科書の単元は `cs:originalCosItem`（無ければ `cs:cosItem`）を使う。
-- 1989年・1998年改訂の本文にはコードがない。教科の略号と本文のハッシュから作った識別子（例 `sansu-1a2b3c4d`）を使い、コードと混同しない形にする。見出しの段と番号の種類（（1）→ア→（ア）→a）から階層を決める。
+- 旧版の本文にはコードがない。教科の略号と本文のハッシュから作った識別子（例 `sansu-1a2b3c4d`）を使い、コードと混同しない形にする。見出しの段と番号の種類（（1）→ア→（ア）→a）から階層を決める。
+- `uv run python -m pipeline.cli import-erid` は、資料ごとの承認を確認してから、`private_cache/erid/` に手動保存した対象資料を読む。変換対象は `manifest/historical-editions.json` に記録する。
 - 新旧比較は、全面改訂どうしは総当たり、一部改正は前後の版とだけ組にする。旧版と新しい版は教科の名前で対応づけ、改称は `ALIASES` に持つ。
 - LODにある版のうち台帳に無いものは、`COS-` で始まるIDで目録に補う。
 - 台帳のあとに原本か書誌を開いて確かめた資料は `manifest/additional-sources.json`（`ADD-`）に足す。対応する改訂の区分（`group`）と発行年（`year`）は別に持ち、1987年の答申は1989年改訂の区分に入れる。

@@ -3,6 +3,7 @@ export interface Edition {
   id: string; uri: string; course: string; school: string; school_short: string; name: string; date: string; start: string | null;
   group: string; gazette: string | null; urls: string[]; erid_ids: string[]; ndl: string | null; has_text: boolean; sections: number;
   coded: boolean; abridged: boolean; source: string | null; major: boolean;
+  erid_format?: "html" | "text";
   subjects: { slug: string; name: string; count: number }[];
 }
 /** [PDFのページ, 種類（h見出し t文 q指導要領の引用 x省いた図表）, 見出しの段, 文, 引用元の「教科#コード」] */

@@ -4,7 +4,8 @@ export const SCHOOLS = [["幼", "幼稚園"], ["小", "小学校"], ["中", "中
 export const schoolName = (s: string) => SCHOOLS.find(([k]) => k === s)?.[1] ?? s;
 export const NOW = "2017";
 /** 改訂の時期。検索の絞り込みに使う。 */
-export const ERAS = [[NOW, "いまの版"], ["2008", "2008年ごろの版"], ["1998", "1998年ごろの版"], ["1989", "1989年の版"]] as const;
+export const ERAS = [[NOW, "いまの版"], ["2008", "2008年ごろの版"], ["1998", "1998年ごろの版"], ["1989", "1989年の版"],
+  ["1977", "1977〜78年の版"], ["1968", "1968〜70年の版"], ["1958", "1958〜60年の版"]] as const;
 export const isPartial = (e: Edition) => { const m = e.id.match(/-(\d{4})-(.+)$/)!; return m[1] !== m[2]; };
 /** 「2017年版（いまの版）」「2003年一部改正」 */
 export const editionLabel = (e: Edition) => `${e.date.slice(0, 4)}年${isPartial(e) ? "一部改正" : e.group === NOW ? "版（いまの版）" : "版"}`;
