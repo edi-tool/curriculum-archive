@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/data.ts";
+---
+<Base title="控え" noindex description="気になった項目をためて、メモをつけ、出典つきで取り出せます。">
+  <h1>控え</h1>
+  <p class="lead">検索結果や本文で「控えに入れる」を押した項目が、ここにたまります。メモをつけて、出典つきでまとめて取り出せます。</p>
+  <div id="bar" class="switch" hidden>
+    <button class="btn primary" type="button" id="copy">すべてコピー</button>
+    <button class="btn" type="button" id="md">Markdownでコピー</button>
+    <button class="btn" type="button" id="csv">表（CSV）で保存</button>
+    <button class="btn" type="button" id="print">印刷</button>
+    <button class="btn quiet" type="button" id="clear">すべて消す</button>
+  </div>
+  <ol class="notes" id="notes"></ol>
+  <p id="empty" hidden>まだ何も入っていません。<a href={href("/search/")}>言葉で探す</a>か<a href={href("/#picker")}>学校と教科から読む</a>で、気になる項目を見つけてください。</p>
+  <p class="muted">控えは、この端末のブラウザーの中だけに保存します。ほかの人や端末とは共有されません。閲覧データを消すと、いっしょに消えます。</p>
+  <noscript><p class="note">控えにはJavaScriptが必要です。</p></noscript>
+</Base>
+<script>import "../../scripts/notespage.ts";</script>

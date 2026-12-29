@@ -3,16 +3,18 @@ import "../styles/global.css";
 import { base, href } from "../lib/data.ts";
 interface Props { title?: string; description?: string; noindex?: boolean }
 const site = "学習指導要領アーカイブ";
-const { title, description = "言葉や教科から学習指導要領の本文を探し、1989年からいままでの改訂を並べてくらべられる、非公式のアーカイブ。", noindex } = Astro.props;
+const { title, description = "言葉や教科から学習指導要領の本文を探し、1958年からいままでの改訂でどう変わってきたかを読める、非公式のアーカイブ。", noindex } = Astro.props;
 const full = title ? `${title}｜${site}` : site;
-const nav = [["/search/", "探す"], ["/commentary/", "解説"], ["/compare/", "くらべる"], ["/timeline/", "昔の版"], ["/next/", "次の改訂"]] as const;
+const nav = [["/search/", "探す"], ["/timeline/", "版の一覧", "/document/", "/archive/"], ["/commentary/", "解説"], ["/words/", "言葉の移り変わり"], ["/compare/", "くらべる"], ["/next/", "次の改訂"]] as const;
 const path = Astro.url.pathname;
+const here = (ps: readonly string[]) => ps.some((p) => p.startsWith("/") && path.startsWith(href(p))) ? "page" as const : undefined;
 ---
 <!doctype html>
 <html lang="ja" data-base={base}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17453a" />
     <title>{full}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(path, Astro.site).href} />}
@@ -26,13 +28,31 @@ const path = Astro.url.pathname;
     <a class="skiplink" href="#main">本文へ</a>
     <header class="top"><div class="wrap">
       <a class="brand" href={href("/")}>{site}</a>
-      <nav aria-label="主なページ">{nav.map(([p, l]) => <a href={href(p)} aria-current={path.startsWith(href(p)) ? "page" : undefined}>{l}</a>)}</nav>
+      <nav class="wide" aria-label="主なページ">{nav.map((x) => <a href={href(x[0])} aria-current={here(x)}>{x[1]}</a>)}</nav>
+      <a class="mine" href={href("/notes/")} aria-current={here(["/notes/"])}>控え<span class="count" data-notes hidden></span></a>
+      <details class="menu"><summary>メニュー</summary><nav aria-label="主なページ">{nav.map((x) => <a href={href(x[0])} aria-current={here(x)}>{x[1]}</a>)}</nav></details>
     </div></header>
-    <main id="main" class="wrap"><slot /></main>
+    <main id="main"><slot name="hero" /><div class="wrap"><slot /></div></main>
     <footer><div class="wrap">
       <nav aria-label="このサイトについて"><a href={href("/coverage/")}>載っているもの・いないもの</a><a href={href("/about/rights/")}>権利と出典</a><a href={href("/sources/")}>データの出所</a><a href={href("/data/")}>データの利用</a><a href="https://github.com/edi-tool/curriculum-archive">GitHub</a></nav>
       <p>個人が運営する非公式のサイトです。文部科学省、国立教育政策研究所、国立国会図書館の公式サイトではありません。</p>
-      <p>本文は、文部科学省「学習指導要領コードのコード表（全体版）」を基にした<a href="https://w3id.org/jp-cos/">学習指導要領LOD</a>（CC BY 4.0）と、文部科学省ウェブサイトの<a href="https://www.mext.go.jp/a_menu/shotou/cs/index.htm">旧学習指導要領</a>と学習指導要領解説を加工して掲載しています。正確な内容は、告示（官報）と文部科学省の原典で確認してください。</p>
+      <p>本文は、文部科学省「学習指導要領コードのコード表（全体版）」を基にした<a href="https://w3id.org/jp-cos/">学習指導要領LOD</a>（CC BY 4.0）、文部科学省ウェブサイトの<a href="https://www.mext.go.jp/a_menu/shotou/cs/index.htm">旧学習指導要領</a>と学習指導要領解説、国立教育政策研究所のデータベース（国立国会図書館WARPの保存版）を加工して掲載しています。正確な内容は、告示（官報）と文部科学省の原典で確認してください。</p>
     </div></footer>
   </body>
 </html>
+<script>
+  import { badge } from "../scripts/notes.ts";
+  import { base } from "../scripts/util.ts";
+  badge();
+  addEventListener("storage", badge);
+  // 「/」で検索欄へ。文字を入れているときは何もしない
+  addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || (e.target as HTMLElement).closest("input, textarea, select")) return;
+    e.preventDefault();
+    const box = document.querySelector<HTMLInputElement>(".search input[type=search]");
+    if (box) { box.focus(); box.select(); } else location.href = `${base}/search/`;
+  });
+  const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+  addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); } });
+</script>

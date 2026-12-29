@@ -1,12 +1,18 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { cite } from "../src/lib/cite.ts";
+import { countWord, splitWords, topSubjects, YEARS } from "../src/lib/count.ts";
+import { csv } from "../src/lib/csv.ts";
+import { chainEditions, trace, type MatchRow } from "../src/lib/history.ts";
+import { kwic } from "../src/lib/kwic.ts";
+import { inForce, shortPath } from "../src/lib/labels.ts";
 import { diff, sides } from "../src/lib/diff.ts";
-import { expand, matchParas, matchRows, toParas, toRows, type CourseFile } from "../src/lib/match.ts";
-import { normalize, ranges } from "../src/lib/normalize.ts";
+import { excluded, expand, groups, matchParas, matchRows, toParas, toRows, type CourseFile } from "../src/lib/match.ts";
+import { normalize, normalizeWithMap, ranges } from "../src/lib/normalize.ts";
 import { tableText } from "../src/lib/table.ts";
 import { everydayWords } from "../src/lib/words.ts";
-import type { Block, Commentary, Meta } from "../src/lib/types.ts";
+import type { Block, Commentary, Edition, Meta, Pair, Section } from "../src/lib/types.ts";
 
 const json = <T>(p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as T;
 
@@ -54,6 +60,8 @@ test(`検索の固定テスト ${golden.length}件`, () => {
   const meta = json<Meta>("../public/data/meta.json");
   const rows = meta.search.flatMap((s) => toRows(json<CourseFile>(`../public/data/search/${s.course}.json`), s.short, s.group));
   assert.equal(rows.length, meta.stats.sections);
+  // 速い版の正規化は、位置つきの版と同じ結果になる
+  for (const r of rows) assert.equal(r.norm, normalizeWithMap(r.text).norm);
   assert.equal(new Set(rows.filter((r) => !r.code.includes("-")).map((r) => r.code)).size, meta.stats.coded_sections);
   const t = performance.now();
   for (const [q, subject, short] of golden) {
@@ -87,4 +95,67 @@ test("解説の節・段落の番号は、目次とデータで一致する", ()
     const secs = json<{ sections: { n: number; b: Block[] }[] }>(`../public/data/commentary/${b.id}.json`).sections;
     assert.deepEqual(secs.map((s) => s.n), b.sections.map((s) => s.n));
   }
+});
+
+test("言葉の移り変わりは、全面改訂の版だけを、出てきた回数で数える", () => {
+  const file: CourseFile = { editions: ["x-1998-1998", "x-1998-2003"], subjects: [["a", "算数", "算数"]], rows: [["1", 0, [0, 1], "", "", "体験、体験を通して"], ["2", 0, [1], "", "", "体験"]] };
+  const rows = toRows(file, "小", "1998"), c = countWord(rows, "体験").find((x) => x.era === "1998")!;
+  assert.equal(c.n, 2);
+  assert.equal(c.rate, (2 / 8) * 10000);
+  assert.equal(countWord(rows, "体験", ["中"]).reduce((n, x) => n + x.n, 0), 0);
+  assert.deepEqual(topSubjects(rows, "体験", "1998"), [{ short: "小", name: "算数", n: 2 }]);
+  assert.deepEqual(splitWords("主体的、能率 主体的").map((w) => w.word), ["主体的", "能率"]);
+  assert.equal(YEARS[0], "1958");
+});
+test("1つの項目を1958年からいままでたどれる", async () => {
+  const editions = json<Edition[]>("../public/data/editions.json"), pairs = json<Pair[]>("../public/data/compare/index.json");
+  const src = { sections: async (e: string, s: string) => json<{ sections: Section[] }>(`../public/data/text/${e}/${s}.json`).sections, rows: async (p: string, s: string) => json<{ rows: MatchRow[] }>(`../public/data/compare/${p}/${s}.json`).rows };
+  const now = editions.find((e) => e.id === "elementary-2017-2017")!;
+  const steps = await trace(editions, pairs, src, now, "825", "8250243241100000");
+  assert.deepEqual(steps.map((s) => s.edition.date.slice(0, 4)), ["1958", "1968", "1977", "1989", "1998", "2008", "2017"]);
+  assert.ok(steps.every((s) => s.section?.t.includes("面積の単位")));
+  assert.deepEqual(await trace(editions, pairs, src, now, "825", "0000000000000000"), []);
+  // 一部改正の版から始めたときは、その版も並びに入る
+  const partial = editions.find((e) => e.id === "elementary-2008-2015")!;
+  assert.ok(chainEditions(editions, partial).includes(partial) && !chainEditions(editions, now).includes(partial));
+  // 本文のあるどの版からでも、起点の項目は必ず入る
+  for (const e of editions.filter((x) => x.has_text)) {
+    const slug = e.subjects[0]!.slug, first = (await src.sections(e.id, slug))[0]!, got = await trace(editions, pairs, src, e, slug, first.c);
+    assert.equal(got.find((s) => s.edition.id === e.id)?.section?.c, first.c, e.id);
+  }
+});
+test("引用の出典は、本文の出所に合わせる", () => {
+  const eds = json<Edition[]>("../public/data/editions.json"), of = (id: string, code: string) => cite(" 文 ", eds.find((e) => e.id === id)!, "算数", code, "https://example.test/");
+  assert.match(of("elementary-1958-1958", "sansu-1"), /^「文」.*1958年10月1日）\n出典: 国立教育政策研究所/);
+  assert.match(of("elementary-1989-1989", "sansu-1"), /出典: 文部科学省「旧学習指導要領」/);
+  assert.match(of("elementary-2017-2017", "8250000000000000"), /学習指導要領コード 8250000000000000）\n出典: .*LOD/);
+});
+test("場所の表示は章・節の番号を省き、表の書き出しは式を実行させない", () => {
+  assert.equal(shortPath("第1章 / 第2章 / 第 3 節 算 数 / 第2 / 〔第2学年〕 / 1 / (1)"), "第2 › 〔第2学年〕 › 1");
+  assert.equal(csv([["=1+1", 'a"b']]), `\uFEFF"'=1+1","a""b"\r\n`);
+});
+
+test("除く言葉と「または」で探せる", () => {
+  assert.deepEqual(groups("分数|小数 -整数", true), [["分数", "小数"]]);
+  assert.deepEqual(excluded("分数 －整数 -"), ["整数"]);
+  const file: CourseFile = { editions: ["x"], subjects: [["a", "算数", "算数"]], rows: [["1", 0, [0], "5", "", "分数の計算"], ["2", 0, [0], "", "", "小数の計算"], ["3", 0, [0], "", "", "分数と整数"], ["4", 0, [0], "", "", "乗法の意味"]] };
+  const rows = toRows(file, "小"), of = (q: string, exact = false) => matchRows(rows, q, exact).map((r) => r.code);
+  assert.deepEqual(of("分数|小数"), ["1", "2", "3"]);
+  assert.deepEqual(of("算数 分数 -整数"), ["1"]);
+  assert.deepEqual(of("かけ算|小数"), ["2", "4"]);
+  assert.deepEqual(of("かけ算|小数", true), ["2"]);
+  assert.deepEqual(of("-整数"), []);
+});
+test("用例は、言葉を中央にして、うしろの文字の順に並ぶ", () => {
+  const f = (text: string) => ({ text, head: "", where: "", path: "" });
+  const ls = kwic([f("自然の体験を通して\n学ぶ体験学習"), f("体験する")], ["体験"], 3);
+  assert.deepEqual(ls.map((l) => [l.left, l.key, l.right]), [["", "体験", "する"], ["自然の", "体験", "を通し"], [" 学ぶ", "体験", "学習"]].sort((a, b) => a[2]!.localeCompare(b[2]!, "ja")));
+});
+test("年度から、その年に使われていた版が分かる", () => {
+  const eds = json<Edition[]>("../public/data/editions.json");
+  assert.equal(inForce(eds, "小", 2019)?.id, "elementary-2008-2008");
+  assert.equal(inForce(eds, "小", 2020)?.id, "elementary-2017-2017");
+  assert.equal(inForce(eds, "中", 1980)?.id, "lower-secondary-1969-1969");
+  assert.equal(inForce(eds, "小", 1960), undefined);
+  assert.equal(inForce(eds, "高", 1985), undefined);
 });

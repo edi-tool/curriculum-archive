@@ -1,9 +1,13 @@
-import { terms } from "../lib/normalize.ts";
+import { cite } from "../lib/cite.ts";
+import { editionLabel, shortPath, subjectLabel } from "../lib/labels.ts";
+import { expand } from "../lib/match.ts";
 import { tableText } from "../lib/table.ts";
-import { $, base, copy, el, getJSON, highlight } from "./util.ts";
+import type { Edition, Section } from "../lib/types.ts";
+import { hasNote, paint, toggleNote } from "./notes.ts";
+import { $, base, copy, el, getJSON, highlight, unhighlight } from "./util.ts";
 
 const root = $("#reader");
-const { edition, slug, name, date, source } = root.dataset as Record<string, string>;
+const { edition, slug, subject } = root.dataset as Record<string, string>;
 const permalink = (code: string) => `${location.origin}${location.pathname}#c${code}`;
 
 // 選んだ項目にだけ操作を出す。全項目に並べると本文が読みにくくなるため
@@ -17,8 +21,10 @@ function select(sec: HTMLElement, scroll = false) {
   sec.querySelector(".pick")?.setAttribute("aria-expanded", "true");
   const code = sec.id.slice(1);
   panel.querySelector(".units")?.remove();
-  $("#t-code").textContent = source ? "" : `学習指導要領コード ${code}`;
-  $<HTMLAnchorElement>("#t-compare").href = `${root.dataset.compare}?code=${code}&ed=${edition}`;
+  $("#t-code").textContent = "coded" in root.dataset ? `学習指導要領コード ${code}` : "";
+  $<HTMLAnchorElement>("#t-compare").href = `${base}/compare/?code=${code}&ed=${edition}`;
+  $<HTMLAnchorElement>("#t-history").href = `${base}/history/?ed=${edition}&code=${code}`;
+  paint($("#t-note"), hasNote(`d:${edition}:${code}`));
   // このサイトの解説の本文。照合できなかった項目だけ、LODが示すPDFのページへ案内する
   const kc = sec.dataset.kc?.replace("#", "/#");
   $("#t-commentary").replaceChildren(...(kc ? [el("a", { href: `${base}/commentary/${kc}`, class: "btn primary" }, "解説を読む")]
@@ -41,10 +47,17 @@ root.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && current) { const b = current.querySelector<HTMLElement>(".pick"); close(); b?.focus(); } });
 
-$("#t-cite").onclick = (e) => {
-  const table = current!.querySelector("table"), code = current!.id.slice(1);
-  const text = current!.querySelector(".body")?.textContent!.trim() ?? tableText([...table!.rows].map((r) => [...r.cells].map((c) => ({ text: c.textContent!, r: c.rowSpan, c: c.colSpan }))));
-  copy(`「${text}」（${name}、${date}${source ? "" : `、学習指導要領コード ${code}`}）\n出典: ${source ? `文部科学省「旧学習指導要領」 ${source} を加工` : "文部科学省「学習指導要領コードのコード表（全体版）」を基にした学習指導要領LOD（CC BY 4.0）"}\n${permalink(code)}`, e.currentTarget as HTMLElement);
+const textOf = (sec: HTMLElement) => sec.querySelector(".body")?.textContent!.trim() ?? tableText([...sec.querySelector("table")!.rows].map((r) => [...r.cells].map((c) => ({ text: c.textContent!, r: c.rowSpan, c: c.colSpan }))));
+const thisEdition = async () => (await getJSON<Edition[]>("editions.json")).find((e) => e.id === edition)!;
+$("#t-cite").onclick = async (ev) => {
+  const b = ev.currentTarget as HTMLElement, sec = current!, code = sec.id.slice(1);
+  copy(cite(textOf(sec), await thisEdition(), subject!, code, permalink(code)), b);
+};
+$("#t-note").onclick = async (ev) => {
+  const b = ev.currentTarget as HTMLElement, sec = current!, code = sec.id.slice(1), text = textOf(sec);
+  const [e, d] = await Promise.all([thisEdition(), getJSON<{ sections: Section[] }>(`text/${edition}/${slug}.json`)]), s = d.sections.find((x) => x.c === code)!;
+  toggleNote(() => ({ id: `d:${edition}:${code}`, path: `/document/${edition}/${slug}/#c${code}`, head: `${e.school}　${subjectLabel(subject!)}　${editionLabel(e)}`,
+    where: [s.g && `${s.g}年`, shortPath(s.p ?? "")].filter(Boolean).join("　"), text, cite: cite(text, e, subject!, code, permalink(code)) }), b);
 };
 $("#t-link").onclick = (e) => copy(permalink(current!.id.slice(1)), e.currentTarget as HTMLElement);
 $("#t-units").onclick = async () => {
@@ -61,9 +74,36 @@ $("#t-units").onclick = async () => {
     ids.length > LIMIT && el("p", { class: "muted" }, `ほか ${ids.length - LIMIT}件`)));
 };
 
-// 検索から来たときの強調
-const ts = terms(new URLSearchParams(location.search).get("q") ?? "");
-if (ts.length) for (const b of root.querySelectorAll<HTMLElement>(".body")) highlight(b, ts);
+// この教科の中を探す。検索から来たときは、その言葉（言いかえを含む）が最初から入る
+const find = $<HTMLFormElement>("#find"), box = find.querySelector("input")!, count = $("#find-n");
+let spots: HTMLElement[] = [], spot = -1;
+function search(q: string) {
+  unhighlight(root);
+  const ts = [...new Set(expand(q).flat())];
+  if (ts.length) for (const b of root.querySelectorAll<HTMLElement>(".body, .table")) highlight(b, ts);
+  refresh();
+}
+function refresh() {
+  spots = [...root.querySelectorAll<HTMLElement>("mark")].filter((m) => !m.closest<HTMLElement>(".sec")!.hidden);
+  spot = -1;
+  count.textContent = box.value.trim() ? `${spots.length}か所` : "";
+}
+function step(d: number) {
+  if (!spots.length) return;
+  spots[spot]?.classList.remove("now");
+  spot = (spot + d + spots.length + (spot < 0 && d < 0 ? 1 : 0)) % spots.length;
+  spots[spot]!.classList.add("now");
+  spots[spot]!.scrollIntoView({ block: "center" });
+  count.textContent = `${spot + 1}／${spots.length}`;
+}
+let timer = 0;
+box.addEventListener("input", (e) => { if ((e as InputEvent).isComposing) return; clearTimeout(timer); timer = window.setTimeout(() => search(box.value), 150); });
+box.addEventListener("compositionend", () => search(box.value));
+find.addEventListener("submit", (e) => { e.preventDefault(); step(1); });
+$("#find-prev").onclick = () => step(-1);
+find.hidden = false;
+box.value = new URLSearchParams(location.search).get("q") ?? "";
+if (box.value) search(box.value);
 // 学年で絞る
 const bar = document.querySelector<HTMLElement>("#grades");
 function grade(g: string, save = true) {
@@ -72,13 +112,33 @@ function grade(g: string, save = true) {
   const off = (x: HTMLElement) => !!g && !!x.dataset.g && !x.dataset.g.split("・").includes(g);
   for (const s of root.querySelectorAll<HTMLElement>(".sec")) s.hidden = off(s);
   for (const a of document.querySelectorAll<HTMLElement>(".toc a[data-g]")) a.hidden = off(a);
+  refresh();
   if (save) { const u = new URL(location.href); if (g) u.searchParams.set("g", g); else u.searchParams.delete("g"); history.replaceState(null, "", u); }
 }
 if (bar) {
-  for (const b of bar.querySelectorAll<HTMLButtonElement>("[data-grade]")) b.onclick = () => grade(b.dataset.grade!);
+  for (const b of bar.querySelectorAll<HTMLButtonElement>("[data-grade]")) b.onclick = () => {
+    const g = b.dataset.grade!, top = root.getBoundingClientRect().top;
+    grade(g);
+    // 本文の途中で切り替えたときは、その学年の最初へ移る
+    if (top < 0) (root.querySelector<HTMLElement>(g ? `.sec[data-g="${g}"]` : ".sec") ?? root).scrollIntoView({ block: "start" });
+  };
   const g = new URLSearchParams(location.search).get("g") ?? "";
   if (bar.querySelector(`[data-grade="${CSS.escape(g)}"]`)) grade(g, false);
 }
 const jump = () => { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.classList.contains("sec")) { if (t.hidden) grade(""); select(t, true); }; };
 addEventListener("hashchange", jump);
 jump();
+// いま読んでいる場所を目次に示す。せまい画面では目次をたたんでおく
+const toc = document.querySelector<HTMLDetailsElement>(".toc details[open]"), links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".toc a[data-g], .toc a[href^='#']")].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+if (toc && matchMedia("(max-width: 900px)").matches) toc.open = false;
+const heads = [...links.keys()].map((id) => document.getElementById(id)!).filter(Boolean);
+let queued = false;
+const spy = () => {
+  queued = false;
+  const now = heads.filter((h) => !h.hidden && h.getBoundingClientRect().top < 160).at(-1);
+  for (const [id, a] of links) if (id === now?.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+};
+addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+spy();
+const strip = document.querySelector<HTMLElement>(".years ol"), chosen = strip?.querySelector<HTMLElement>("[aria-current]");
+if (strip && chosen) strip.scrollLeft = chosen.offsetLeft - strip.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;

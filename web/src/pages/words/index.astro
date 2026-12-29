@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/data.ts";
+import { WORD_SETS } from "../../lib/words.ts";
+---
+<Base title="言葉の移り変わり" description="学習指導要領で、ある言葉がいつから、どのくらい使われてきたか。1958年からいままでの7つの版で数えて、棒グラフで見られます。">
+  <h1>言葉の移り変わり</h1>
+  <p class="lead">学習指導要領で、その言葉がいつから、どのくらい使われてきたか。1958年からいままでの7つの版で数えます。</p>
+  <form class="search" id="words-form"><input type="search" id="w" name="w" aria-label="調べたい言葉" placeholder="例：主体的　能率" autocomplete="off" /><button class="btn primary">数える</button></form>
+  <p class="muted">空白で区切ると、5つまで並べられます。</p>
+  <ul class="examples" aria-label="組み合わせの例">{WORD_SETS.map((s) => <li><a class="pill" href={href(`/words/?w=${encodeURIComponent(s.join(" "))}`)}>{s.join("・")}</a></li>)}</ul>
+  <div id="opts" class="opts" hidden>
+    <div class="seg" role="group" aria-label="学校"><button type="button" data-school="">小・中・高</button><button type="button" data-school="小">小学校</button><button type="button" data-school="中">中学校</button><button type="button" data-school="高">高校</button></div>
+    <div class="seg" role="group" aria-label="数え方"><button type="button" data-by="rate">1万字あたり</button><button type="button" data-by="n">回数</button></div>
+    <button type="button" class="act" id="save" hidden>数を表（CSV）で保存</button>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="charts" class="charts"></div>
+  <section class="howto"><h2>数え方</h2>
+    <ul>
+      <li>全面改訂の版だけを数えています。一部改正の版は入れていません。幼稚園と特別支援学校は、1958〜1978年の本文がそろっていないため除いています。</li>
+      <li>版によって全体の長さがちがいます。長さの影響を除いてくらべるときは「1万字あたり」を使ってください。</li>
+      <li>入れた文字がそのまま出てくる回数です。「自然」と入れると「自然に」も数えます。別の言い方や意味のちがいは区別しません。</li>
+      <li>1989年の版には、図表や記号を省いたものがあります。昭和期の版には、元のデータの誤字が残っています。</li>
+    </ul>
+    <p class="muted">明治・大正期の教科書の言葉を調べるなら、文部省『尋常小学理科書』3冊の<a href="https://github.com/togiso/OpenCHJ-KokuteiRikaTextbooks">本文データ</a>と、それを検索できる<a href="https://chunagon.ninjal.ac.jp/">中納言</a>（国立国語研究所、要登録）があります。学習指導要領ではないため、このサイトの数には入れていません。</p>
+  </section>
+  <noscript><p class="note">数えるにはJavaScriptが必要です。</p></noscript>
+</Base>
+<script>import "../../scripts/words.ts";</script>

@@ -1,0 +1,8 @@
+---
+// 同じ学校・教科の、ほかの年の版へ移る帯。年の順に左から並べる
+import type { Edition } from "../lib/types.ts";
+import { isPartial } from "../lib/labels.ts";
+interface Props { items: { x: Edition; to: string; other?: boolean }[]; current: string }
+const { items, current } = Astro.props;
+---
+<nav class="years" aria-label="年の切り替え"><ol>{items.map(({ x, to, other }) => <li class:list={[isPartial(x) && "partial", other && "other"]}><a href={to} aria-current={x.id === current ? "page" : undefined} title={other ? "この版には同じ名前の教科がないため、教科の一覧を開きます" : x.name}><span>{x.date.slice(0, 4)}</span><small>{x.group === "2017" ? "いま" : isPartial(x) ? "一部改正" : other ? "一覧へ" : "全面改訂"}</small></a></li>)}</ol></nav>

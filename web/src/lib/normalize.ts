@@ -2,6 +2,8 @@
 const OLD = "學數國會體圖畫實驗敎聲樂單總應廣變讀寫發當對經濟歷藝術聽兒邊點區觀權處圓";
 const NEW = "学数国会体図画実験教声楽単総応広変読写発当対経済歴芸術聴児辺点区観権処円";
 const MAP = new Map([...OLD].map((c, i) => [c, [...NEW][i]!]));
+const DROPS = /[\s,，、.．。・･「」『』()[\]〔〕【】:;]/g;
+const OLD_CHARS = new RegExp(`[${OLD}]`, "g");
 const DROP = /[\s,，、.．。・･「」『』()[\]〔〕【】:;]/;
 
 /** 正規化した文字列と、各文字が原文のどこから来たかの対応を返す。 */
@@ -19,7 +21,8 @@ export function normalizeWithMap(text: string): { norm: string; map: number[] } 
   }
   return { norm, map };
 }
-export const normalize = (text: string) => normalizeWithMap(text).norm;
+/** 位置の対応が要らないときの速い版。本文全体の読み込みで使う。結果は normalizeWithMap と同じ（テストで検証）。 */
+export const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(DROPS, "").replace(OLD_CHARS, (c) => MAP.get(c)!);
 export const terms = (q: string) => [...new Set(q.split(/[\s　]+/).map(normalize).filter(Boolean))];
 
 /** 原文中で強調する範囲 [開始, 終了) を、重なりをまとめて返す。 */
