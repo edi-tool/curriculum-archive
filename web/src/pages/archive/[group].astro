@@ -5,6 +5,7 @@ import { coverage, docs, editionLabel, editions, href, meta } from "../../lib/da
 export const getStaticPaths = () => meta.groups.map((g, i) => ({ params: { group: g.id }, props: { g, prev: meta.groups[i - 1], next: meta.groups[i + 1] } }));
 const { g, prev, next } = Astro.props;
 const ds = docs.filter((d) => d.group === g.id), es = editions.filter((e) => e.group === g.id && e.has_text);
+const notes = meta.notes.filter((n) => n.group === g.id), from = [...new Map(notes.map((n) => [n.source.url, n.source])).values()];
 const cats = [...meta.categories, "索引・調査資料"];
 // 学校種ごとの欄のうち、同じ内容のものは1行にまとめる
 const facts = new Map<string, { schools: string[]; category: string; note: string; source: { title: string; url: string } }>();
@@ -17,6 +18,7 @@ const gaps = meta.categories.map((c) => [c, coverage.filter((x) => x.group === g
 <Base title={g.label} description={`${g.label}の学習指導要領・解説・答申・通知${ds.length}件の所在と権利条件。`}>
   <h1>{g.label}</h1>
   <p class="lead">{g.note}</p>
+  {notes.length > 0 && <><h2>主に変わったこと</h2><ul>{notes.map((n) => <li>{n.text}</li>)}</ul><p class="muted">文部科学省の{from.map((s, i) => <>{i > 0 && "、"}<a href={s.url} rel="noopener">{s.title} ↗</a></>)}をもとに、このサイトがまとめました。</p></>}
   {es.length > 0 && <><h2>本文を読む</h2><ul class="subjects">{es.map((e) => <li><a class="btn" href={href(`/document/${e.id}/`)}>{e.school} {editionLabel(e)}</a></li>)}</ul></>}
   {cats.map((c) => { const xs = ds.filter((d) => d.category === c); return xs.length > 0 && <><h2>{c}<span class="muted">　{xs.length}件</span></h2><DocList items={xs} /></>; })}
   {facts.size > 0 && <><h2>見られる場所は未調査でも、分かっていること</h2><ul>{[...facts.values()].map((f) => <li>{f.category}（{f.schools.join("・")}）：{f.note}<br /><span class="muted">根拠：<a href={f.source.url} rel="noopener">{f.source.title} ↗</a></span></li>)}</ul></>}

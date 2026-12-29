@@ -60,16 +60,15 @@ def load_seed() -> list[dict]:
     return rows
 
 
-def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
-    """(資料目録, 外部サービス一覧) を返す。版の情報はLODの既存の対応から引き継ぐ。"""
+def build(editions: list[dict]) -> list[dict]:
+    """資料目録を返す。版の情報はLODの既存の対応から引き継ぐ。"""
     by_ag = {a: e for e in editions for a in e["erid_ids"]}
     by_url = {e["source"]: e for e in editions if e.get("source")}
     by_record = {e["erid_asset"]: e for e in editions if e.get("erid_asset")}
-    docs, services, matched = [], [], set()
+    docs, matched = [], set()
     for r in load_seed():
         if r["type"] == "dataset_or_service":
-            services.append({k: r[k] for k in ("record_id", "title", "source_url", "terms_url", "rights_basis", "priority")})
-            continue
+            continue   # 資料ではない。使っているデータは lod-sources.json に記録している
         ag = _AG.search(r["missing"])
         imported = by_record.get(r["record_id"])
         ed = imported or (by_ag.get(ag.group()) if ag else by_url.get(r["source_url"]))
@@ -116,7 +115,7 @@ def build(editions: list[dict]) -> tuple[list[dict], list[dict]]:
         docs.append({k: a[k] for k in ("id", "title", "year", "year_note", "date", "group", "schools", "category", "type", "format", "url", "found_at", "access", "rights_basis", "terms_url", "ndl")}
                     | {"publication": "link_only", "missing": a["note"], "checked_on": "2026-12-28", "erid_id": None, "edition": None, "gazette": None, "origin": "added"})
     docs.sort(key=lambda d: (d["year"] or 0, d["date"] or "", d["id"]))
-    return docs, services
+    return docs
 
 
 def additional() -> list[dict]:
@@ -127,6 +126,22 @@ def additional() -> list[dict]:
 def known_publications() -> dict:
     """発行・公表された事実は分かるが、閲覧できる場所をまだ調べていない資料と、改訂がなかったと確かめた時期。"""
     return json.loads((MANIFEST / "known-publications.json").read_text("utf-8"))
+
+
+def revision_notes() -> list[dict]:
+    """改訂の時期ごとの要点。文部科学省のページで確かめ、このサイトの言葉で書いたもの。"""
+    d = json.loads((MANIFEST / "revision-notes.json").read_text("utf-8"))
+    return [{"group": n["group"], "text": n["text"], "source": d["sources"][n["source"]]} for n in d["notes"]]
+
+
+def code_tables(items: dict[str, dict]) -> dict:
+    """公式コード表の最新の版と、本文データの元になった版。"""
+    d = json.loads((MANIFEST / "code-tables.json").read_text("utf-8"))
+    used: dict[str, str] = {}
+    for i in items.values():
+        for v in i["order"]:
+            used[v[:2]] = max(used.get(v[:2], ""), v)
+    return {"url": d["url"], "checked_on": d["checked_on"], "tables": [t | {"used": used[t["version"][:2]]} for t in d["tables"]]}
 
 
 def coverage(docs: list[dict], editions: list[dict], known: list[dict] = (), source: dict | None = None) -> list[dict]:

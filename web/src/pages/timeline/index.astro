@@ -26,7 +26,7 @@ const [span, name] = [(l: string) => l.split(" ")[0], (l: string) => l.split(" "
       const es = read(g.id, s), n = links(g.id, s);
       return <td>{es.length ? es.map((e) => <a class="read" href={href(`/document/${e.id}/`)}>{s === "特支" ? e.school.replace("特別支援学校 ", "") : "読む"}</a>).concat(rest(g.id, s) ? [<a class="where" href={href(`/archive/${g.id}/`)}>ほか {rest(g.id, s)}件</a>] : []) : n ? <a class="where" href={href(`/archive/${g.id}/`)}>リンク {n}件</a> : <span class="muted">{g.id === "2026" ? "公表待ち" : kept(g.id, s) ? "改訂なし" : "未調査"}</span>}</td>; })}</tr>)}
   </tbody></table></div>
-  <p class="muted">途中の一部改正や、解説・答申・通知は、時期の名前を押すと見られます。「未調査」は、資料がないという意味ではありません。</p>
+  <p class="muted">時期の名前を押すと、その改訂で主に変わったことと、一部改正・解説・答申・通知を見られます。「未調査」は、資料がないという意味ではありません。</p>
   <section id="inforce"><h2>その年に使われていた版</h2>
     <p>告示から実際に使われるまでには、数年の間があります。年度を選ぶと、その年に学校で使われていた版が分かります。</p>
     <p id="pickyear" class="pickyear" hidden><label>年度 <input type="number" id="year" min={Math.min(...terms.flatMap((t) => t.spans.map((x) => x.from)))} max={YEAR} step="1" inputmode="numeric" /></label> <label>生まれた年度から <select id="born"><option value="">選ばない</option>{Array.from({ length: 70 }, (_, i) => YEAR - 6 - i).map((y) => <option value={y}>{y}年度（小学校入学 {y + 7}年度）</option>)}</select></label></p>

@@ -208,8 +208,20 @@ def test_additional_sources_do_not_repeat_the_seed():
     seed, added = {r["source_url"] for r in catalog.load_seed()}, catalog.additional()
     assert len({a["url"] for a in added}) == len(added) == len({a["id"] for a in added})
     assert not seed & {a["url"] for a in added}
-    docs, _ = catalog.build([])
+    docs = catalog.build([])
     assert next(d for d in docs if d["id"] == "SRC-0097")["schools"] == ["小", "中", "特支"]
+
+
+def test_revision_notes_have_official_sources():
+    notes = catalog.revision_notes()
+    assert {n["group"] for n in notes} == {g[0] for g in catalog.GROUPS} - {"2026"}
+    assert all(n["source"]["url"].startswith("https://www.mext.go.jp/") and len(n["text"]) <= 80 for n in notes)
+
+
+def test_code_tables_report_the_version_behind_the_text():
+    latest = [t["version"] for t in load("code-tables.json")["tables"]]
+    items = {v: {"order": {v: 1}} for v in latest if v != "82V12"} | {"a": {"order": {"82V10": 1, "82V11": 1}}}
+    assert {t["school"] for t in catalog.code_tables(items)["tables"] if t["used"] != t["version"]} == {"小学校"}
 
 
 def test_seed_is_complete_and_unique():
@@ -220,7 +232,7 @@ def test_seed_is_complete_and_unique():
 
 
 def test_catalog_records_validate_and_keep_provenance():
-    docs, _ = catalog.build([])
+    docs = catalog.build([])
     s = json.loads((SCHEMAS / "document.schema.json").read_text("utf-8"))
     for d in docs:
         jsonschema.validate(d, s)
@@ -332,6 +344,20 @@ def test_commentary_links_by_text_not_by_page():
             {"n": 2, "h": ["第2学年"], "b": [[9, "t", 0, "説明"], [9, "q", 0, "ア　言葉には働きがあることに気付くこと。"]]}]
     items = {"x": [{"c": "A", "t": "ア 言葉には，働きがあることに気付くこと。", "g": "2"}, {"c": "B", "t": "イ　解説にない文なので結ばないこと。"}, {"c": "C", "t": "２　内容"}]}
     assert commentary.link(book, secs, items) == {"A": (2, 1)}
+
+
+def test_commentary_link_reads_the_whole_sentence_and_its_place():
+    book = {"subjects": ["x"]}
+    q = lambda *ts: [[1, "q", 0, t] for t in ts]
+    secs = [{"n": 1, "h": ["1　地理的分野"], "b": q("（2）内容のＡについては，次のとおり取り扱うものとする。")},
+            {"n": 2, "h": ["2　歴史的分野"], "b": q("ア　交通や通信の発達に着目して，地域の結び付きの変化を考えること。", "（1）独唱や合唱の表現　（2）様々な形態のアンサンブル")},
+            {"n": 3, "h": ["指導計画の作成"], "b": q("（1）教材は，第２の各学年の目標及び内容に示す資質・能力を養うこと。")}]
+    history = "第2章 / 〔歴史的分野〕 / 3"
+    items = {"x": [{"c": "A", "t": "第２　各学年の目標及び内容"}, {"c": "B", "t": "ア　交通や通信の発達に着目して，地域の結び付きの変化を考えること。", "p": history},
+                   {"c": "C", "t": "(2) 内容のＡについては，次のとおり取り扱うものとする。", "p": history},
+                   {"c": "D", "t": "イ　交通や通信の発達に着目して，地域の結び付きの変化を資料から読み取り，その理由を年表にまとめること。", "p": history},
+                   {"c": "E", "t": "(2) 様々な形態のアンサンブル"}]}
+    assert commentary.link(book, secs, items) == {"B": (2, 0), "E": (2, 1)}
 
 
 def test_commentary_download_rejects_other_hosts():

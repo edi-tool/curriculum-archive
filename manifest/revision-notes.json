@@ -1,0 +1,125 @@
+{
+  "checked_on": "2026-12-29",
+  "sources": {
+    "fifty": {
+      "title": "学制百年史「教育課程の改造」",
+      "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317741.htm"
+    },
+    "sixty": {
+      "title": "学制百年史「教育内容・方法の改善」",
+      "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317805.htm"
+    },
+    "eighty": {
+      "title": "学制百二十年史「教育課程の改訂」",
+      "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318313.htm"
+    },
+    "faq": {
+      "title": "学習指導要領についてのよくある質問",
+      "url": "https://www.mext.go.jp/a_menu/shotou/gakuryoku/faq/001.htm"
+    },
+    "idea": {
+      "title": "これまでの学習指導要領の変遷",
+      "url": "https://www.mext.go.jp/a_menu/shotou/new-cs/idea/index.htm"
+    },
+    "point2008": {
+      "title": "幼稚園教育要領、小・中学校学習指導要領等の改訂のポイント（PDF）",
+      "url": "https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2011/03/30/1234773_001.pdf"
+    },
+    "now": {
+      "title": "平成29・30・31年改訂学習指導要領の趣旨・内容",
+      "url": "https://www.mext.go.jp/a_menu/shotou/new-cs/1383986.htm"
+    }
+  },
+  "notes": [
+    {
+      "group": "1947",
+      "text": "1947年、小学校に社会科・家庭科・自由研究が新しく置かれました。家庭科は男女とも学ぶものとされました。",
+      "source": "fifty"
+    },
+    {
+      "group": "1947",
+      "text": "1951年の改訂で、自由研究に代えて、教科以外の活動の時間を置きました。",
+      "source": "fifty"
+    },
+    {
+      "group": "1958",
+      "text": "文部省の告示として公示されるようになり、国の基準としての性格がはっきりしました。",
+      "source": "faq"
+    },
+    {
+      "group": "1958",
+      "text": "道徳の時間が新しく置かれました。系統的な学習、基礎学力、科学技術教育を重んじました。",
+      "source": "faq"
+    },
+    {
+      "group": "1968",
+      "text": "時代の進展に合わせ、算数の集合など、新しい内容を取り入れました。",
+      "source": "faq"
+    },
+    {
+      "group": "1968",
+      "text": "小学校の教育課程が、各教科・道徳・特別活動の3つになりました。",
+      "source": "sixty"
+    },
+    {
+      "group": "1977",
+      "text": "ゆとりのある充実した学校生活をめざし、各教科の内容を中心となる事項にしぼり、小・中学校の授業時数を減らしました。",
+      "source": "eighty"
+    },
+    {
+      "group": "1977",
+      "text": "高校は、卒業に必要な単位数を85以上から80以上に減らしました。習熟度別の学級編成も初めて定めました。",
+      "source": "eighty"
+    },
+    {
+      "group": "1989",
+      "text": "小学校の低学年に生活科が新しく置かれました。",
+      "source": "eighty"
+    },
+    {
+      "group": "1989",
+      "text": "高校の社会科が、地理歴史科と公民科に分かれました。家庭科は、男女とも1科目を選んで学ぶことになりました。",
+      "source": "eighty"
+    },
+    {
+      "group": "1998",
+      "text": "自ら学び自ら考える力などの「生きる力」を育てることをねらい、内容を厳選して「総合的な学習の時間」を置きました。",
+      "source": "faq"
+    },
+    {
+      "group": "1998",
+      "text": "高校に情報科が新しく置かれました。",
+      "source": "idea"
+    },
+    {
+      "group": "1998",
+      "text": "2003年12月の一部改正で、示していない内容も必要に応じて教えられることを、はっきりさせました。",
+      "source": "faq"
+    },
+    {
+      "group": "2008",
+      "text": "知識・技能の習得と、思考力・判断力・表現力などの育成のバランスを重んじ、小・中学校の授業時数を増やしました。",
+      "source": "point2008"
+    },
+    {
+      "group": "2008",
+      "text": "言語活動と理数教育を充実させ、小学校5・6年に外国語活動を置き、中学校1・2年で武道を必修にしました。",
+      "source": "point2008"
+    },
+    {
+      "group": "2008",
+      "text": "2015年の一部改正で、道徳が「特別の教科」になりました。",
+      "source": "idea"
+    },
+    {
+      "group": "2017",
+      "text": "育てる資質・能力を3つの柱で整理しました。",
+      "source": "now"
+    },
+    {
+      "group": "2017",
+      "text": "何を学ぶかに加え、どのように学ぶかを重んじ、「主体的・対話的で深い学び」の視点から授業を改善するとしました。",
+      "source": "now"
+    }
+  ]
+}

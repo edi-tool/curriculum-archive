@@ -171,3 +171,37 @@ test("言葉の移り変わりの例は、増えた言葉と減った言葉の�
     assert.ok(rates.some((r) => r.at(-1)! > r[0]!) && rates.some((r) => r.at(-1)! < Math.max(...r) * 0.7), `${set}: ${JSON.stringify(rates)}`);
   }
 });
+// 書き出しの24字だけで結んでいたときに、別の分野・学年・箇所の解説が開いていた項目。
+// 値は正しい箇所のPDFのページ。null は、決まり文句などで場所を確かめられず、結ばないもの
+const MISLINKED: Record<string, number | null> = {
+  "8210200000000000": null, "8310200000000000": null,
+  "82H01D0000000000": 73, "82H01D0200000000": 77, "82H12D2220000000": 84, "82L01C0000000000": 17, "82L12C2220000000": 27,
+  "83212A5300000000": 44, "8322203322000000": null, "8322205200000000": null, "8322205300000000": null, "8322205400000000": null, "8323235200000000": null,
+  "83G12A3410000000": 108, "83G1233110000000": 58, "83G1233310000000": 99, "83G1233410000000": 116,
+};
+test("取り違えていた項目は、正しい箇所の解説に結ぶか、結ばない", () => {
+  for (const [code, page] of Object.entries(MISLINKED)) {
+    const edition = code[1] === "2" ? "elementary-2017-2017" : "lower-secondary-2017-2017";
+    const item = json<{ sections: Section[] }>(`../public/data/text/${edition}/${code.slice(0, 3).toLowerCase()}.json`).sections.find((s) => s.c === code)!;
+    const [book, n, i] = item.kc?.split(/\/|#b/) ?? [];
+    const got = book ? json<{ sections: { n: number; b: Block[] }[] }>(`../public/data/commentary/${book}.json`).sections.find((s) => s.n === Number(n))!.b[Number(i)]![0] : null;
+    assert.equal(got, page, code);
+  }
+});
+test("高校の項目は、別の科目の解説に結ばない", () => {
+  const books = json<Commentary[]>("../public/data/commentary/index.json").filter((b) => b.school === "高等学校");
+  const bare = (t: string) => normalize(t.replace(/^第[\s\d０-９]+節?/, ""));
+  let seen = 0;
+  for (const b of books) for (const subject of b.subjects) {
+    const items = json<{ sections: Section[] }>(`../public/data/text/${b.edition}/${subject}.json`).sections;
+    const names = new Map(items.filter((s) => /第2款 \/ 第\d+$/.test(s.p ?? "")).map((s) => [s.p!, bare(s.t)]));
+    for (const s of items) {
+      const own = names.get(/^.*第2款 \/ 第\d+(?= \/|$)/.exec(s.p ?? "")?.[0] ?? "");
+      if (!own || !s.kc?.startsWith(`${b.id}/`)) continue;
+      const heads = b.sections.find((x) => x.n === Number(s.kc!.split(/\/|#/)[1]))!.h.map(bare).filter((h) => [...names.values()].includes(h));
+      assert.ok(!heads.length || heads.includes(own), `${s.c} ${own} → ${heads}`);
+      seen++;
+    }
+  }
+  assert.ok(seen > 4000, `${seen}`);
+});

@@ -593,5 +593,50 @@
     "terms_url": "https://www.ndl.go.jp/use/reproduction/",
     "note": "教育課程審議会、1998年7月答申。答申の原本ではなく、『初等教育資料』通号691（東洋館出版社、1998年9月）76〜142ページに載ったもの",
     "ndl": "https://dl.ndl.go.jp/pid/7897768"
+  },
+  {
+    "id": "ADD-0029",
+    "title": "学習指導要領 一般編（試案）抄録（『学制百年史 資料編』）1947年",
+    "group": "1947",
+    "year": 1947,
+    "year_note": "1947",
+    "date": "1947-03-20",
+    "schools": [
+      "小",
+      "中"
+    ],
+    "category": "指導要領",
+    "type": "guideline_draft",
+    "format": "HTML",
+    "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318000.htm",
+    "found_at": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317930.htm",
+    "access": "source_opened_web",
+    "rights_basis": "文部科学省ウェブサイト利用規約の対象。本文は載せず、リンクだけを掲載",
+    "terms_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "note": "本文があるのは「第三章 教科課程」だけで、ほかの章は略されている",
+    "ndl": null
+  },
+  {
+    "id": "ADD-0030",
+    "title": "学習指導要領 一般編（試案）抄録（『学制百年史 資料編』）1951年",
+    "group": "1947",
+    "year": 1951,
+    "year_note": "1951",
+    "date": "1951-07-01",
+    "schools": [
+      "小",
+      "中",
+      "高"
+    ],
+    "category": "指導要領",
+    "type": "guideline_draft",
+    "format": "HTML",
+    "url": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1318004.htm",
+    "found_at": "https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317930.htm",
+    "access": "source_opened_web",
+    "rights_basis": "文部科学省ウェブサイト利用規約の対象。本文は載せず、リンクだけを掲載",
+    "terms_url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "note": "本文があるのは「教育課程」の章だけで、ほかの章は略されている",
+    "ndl": null
   }
 ]

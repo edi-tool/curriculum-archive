@@ -1,6 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { commentary, licenseName, meta } from "../../lib/data.ts";
+import { commentary, jdate, licenseName, meta } from "../../lib/data.ts";
+const codes = meta.code_tables, behind = codes.tables.filter((t) => t.used !== t.version);
+const ver = (v: string) => `${v[3]}.${v[4]}`; // 82V12 → 1.2
+const notes = [...new Map(meta.notes.map((n) => [n.source.url, n.source])).values()];
 ---
 <Base title="データの出所" description="このサイトが使う外部データの版、取得元、ライセンス、ハッシュ値の一覧。">
   <h1>データの出所</h1>
@@ -8,12 +11,22 @@ import { commentary, licenseName, meta } from "../../lib/data.ts";
   <div class="table"><table><thead><tr><th>データ</th><th>内容</th><th>版</th><th>ライセンス</th><th>SHA-256</th></tr></thead><tbody>
     {meta.sources.map((s) => <tr><td><a href={s.homepage}>{s.dataset}</a><br /><a href={s.url}>{s.file}</a></td><td>{s.description}</td><td>{s.dataset_version}<br /><span class="muted">{s.commit.slice(0, 7)}</span></td><td>{licenseName[s.license]}</td><td><code>{s.sha256.slice(0, 16)}…</code></td></tr>)}
   </tbody></table></div>
+  <h2>本文のもとになった表の版</h2>
+  <p>2008年改訂以降の本文は、文部科学省が公開している<a href={codes.url}>学習指導要領コードの表</a>がもとになっています。{jdate(codes.checked_on)}に公式の最新の版と比べたところ、{codes.tables.length}種類のうち{codes.tables.length - behind.length}種類は同じでした。</p>
+  {behind.length > 0 && <ul>{behind.map((t) => <li>{t.school}（{t.notice}）は、バージョン{ver(t.used)}をもとにしています。公式の最新はバージョン{ver(t.version)}（{jdate(t.published)}公表）です。内容のちがいは調べていません。</li>)}</ul>}
   <h2>1989年・1998年改訂の本文</h2>
   <p>文部科学省ウェブサイトの<a href="https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm">平成元年版</a>と<a href="https://www.mext.go.jp/a_menu/shotou/cs/index.htm">平成10・11年版（平成15年一部改正を含む）</a>から、2026年12月28日に取得しました。学習指導要領コードは付いていないため、このサイトだけの目印を付けています。</p>
   <h2>1958〜1978年の本文</h2>
   <p>国立教育政策研究所の学習指導要領データベースを、国立国会図書館WARPの保存版から手動で保存し、告示本文を加工して載せています。小・中・高の9件と、1964年の幼稚園・盲学校小学部・聾学校小学部の3件です。同じ保存版に入っている法令の抜粋や、研究所による修正の説明は載せていません。</p>
   <h2>解説の本文</h2>
   <p>文部科学省の<a href="https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm">掲載ページ</a>から、2026年12月28・29日に取得した{commentary.length}冊です。指導要領の項目とは、解説の中で引かれている文を照合して結んでいます。</p>
-  <h2>参照しているサービス</h2>
-  <ul>{meta.services.map((s) => <li><a href={s.source_url}>{s.title}</a><span class="muted">　{s.rights_basis}</span></li>)}</ul>
+  <h2>資料の所在と発行の状況</h2>
+  <ul>
+    <li>旧学習指導要領の所在：国立教育政策研究所の<a href="https://warp.ndl.go.jp/web/20251101090752/https://erid.nier.go.jp/guideline.html">一覧</a>（国立国会図書館WARPの2025年11月1日の保存版）</li>
+    <li>冊子の書誌：<a href="https://ndlsearch.ndl.go.jp/">国立国会図書館サーチ</a>の個別ページ</li>
+    <li>解説・指導書が発行された時期：<a href={meta.known_source.url}>{meta.known_source.title}</a>（{meta.known_source.publisher}）</li>
+  </ul>
+  <h2>各時期の「主に変わったこと」</h2>
+  <p>次のページで確かめ、このサイトの言葉でまとめました。</p>
+  <ul>{notes.map((s) => <li><a href={s.url}>{s.title}</a>（文部科学省）</li>)}</ul>
 </Base>
