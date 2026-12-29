@@ -9,6 +9,12 @@ export const ERAS = [[NOW, "いまの版"], ["2008", "2008年ごろの版"], ["1
 export const isPartial = (e: Edition) => { const m = e.id.match(/-(\d{4})-(.+)$/)!; return m[1] !== m[2]; };
 /** 「2017年版（いまの版）」「2003年一部改正」 */
 export const editionLabel = (e: Edition) => `${e.date.slice(0, 4)}年${isPartial(e) ? "一部改正" : e.group === NOW ? "版（いまの版）" : "版"}`;
+/** その年度の4月に使われていた全面改訂の版。施行日の分かる版だけで決め、分からないときは undefined。 */
+export function inForce(editions: Edition[], school: string, year: number): Edition | undefined {
+  return editions.filter((e) => e.school_short === school && e.has_text && !isPartial(e) && e.start && e.start <= `${year}-04-01`).sort((a, b) => a.start!.localeCompare(b.start!)).at(-1);
+}
+/** 章・節の番号は、学校と教科の名前を見れば分かるので省く。 */
+export const shortPath = (path: string) => path.split(" / ").slice(0, -1).filter((x) => !/^第[\s　]*[0-9０-９]+[\s　]*[章節]/.test(x)).join(" › ");
 const GLYPH: Record<string, string> = {
   総則: "総", 国語: "国", 社会: "社", 地理歴史: "地歴", 公民: "公", 算数: "算", 数学: "数", 理科: "理", 生活: "生", 音楽: "音", 図画工作: "図", 美術: "美", 芸術: "芸", 家庭: "家", "技術・家庭": "技家", 体育: "体", 保健体育: "保体",
   外国語: "英", 英語: "英", 外国語活動: "英", 道徳: "道", 特別の教科道徳: "道", 総合的な学習の時間: "総合", 総合的な探究の時間: "探究", 特別活動: "特活", 情報: "情", 理数: "理数", 農業: "農", 工業: "工", 商業: "商", 水産: "水", 看護: "看", 福祉: "福", 自立活動: "自", "養護・訓練": "養",

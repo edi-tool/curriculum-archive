@@ -17,3 +17,5 @@ const LIST: [everyday: string[], official: string[]][] = [
 const table = new Map(LIST.flatMap(([a, b]) => a.map((w) => [normalize(w), b] as const)));
 export const officialWords = (term: string): string[] => (table.get(term) ?? []).filter((w) => normalize(w) !== term);
 export const everydayWords = LIST.flatMap(([a]) => a);
+/** 言葉の移り変わりの例。増えた言葉と減った言葉を組にする。 */
+export const WORD_SETS = [["主体的", "自主的", "能率"], ["コンピュータ", "情報", "プログラミング"], ["体験", "観察", "実験"], ["思考", "表現", "技能"], ["国際", "国家", "郷土"], ["勤労", "奉仕", "ボランティア"]];

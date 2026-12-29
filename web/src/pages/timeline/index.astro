@@ -2,21 +2,35 @@
 import Base from "../../layouts/Base.astro";
 import DocList from "../../layouts/DocList.astro";
 import { coverage, docs, editions, href, meta } from "../../lib/data.ts";
-import { isPartial, SCHOOLS } from "../../lib/labels.ts";
+import { inForce, isPartial, SCHOOLS } from "../../lib/labels.ts";
 const cross = docs.filter((d) => d.group === null);
 const read = (g: string, s: string) => editions.filter((e) => e.group === g && e.school_short === s && e.has_text && !isPartial(e));
 const links = (g: string, s: string) => coverage.find((x) => x.group === g && x.school === s && x.category === "指導要領")!.count;
+// 年度ごとに使われていた版。施行日が記録されている範囲だけを出す
+const YEAR = Number(meta.groups.at(-1)!.id);
+const terms = SCHOOLS.filter(([s]) => s !== "特支").map(([s, label]) => {
+  const spans: { from: number; to: number; e: (typeof editions)[number] }[] = [];
+  for (let y = 1958; y <= YEAR; y++) { const e = inForce(editions, s, y); if (!e) continue; const last = spans.at(-1); if (last?.e === e) last.to = y; else spans.push({ from: y, to: y, e }); }
+  return { s, label, spans };
+});
 const [span, name] = [(l: string) => l.split(" ")[0], (l: string) => l.split(" ").slice(1).join(" ")];
 ---
-<Base title="昔の学習指導要領" description="1947年の最初の学習指導要領から、いまの版、次の改訂まで。年と学校を選んで読めます。">
-  <h1>昔の学習指導要領</h1>
-  <p class="lead">年と学校の交わるところを選んでください。1989年からは、このサイトで本文を読めます。それより前は、原本を見られる場所やデータベースへのリンクを載せています。</p>
+<Base title="版の一覧" description="1947年の最初の学習指導要領から、いまの版、次の改訂まで。時期と学校を選んで読めます。">
+  <h1>版の一覧</h1>
+  <p class="lead">年と学校の交わるところを選んでください。「読む」は、このサイトで本文を読めるもの（小・中・高は1958年から）です。「リンク」は、原本を見られる場所やデータベースへ案内します。</p>
   <div class="table"><table class="eragrid"><thead><tr><th>時期</th>{SCHOOLS.map(([, n]) => <th>{n}</th>)}</tr></thead><tbody>
     {meta.groups.map((g) => <tr><th><a href={href(`/archive/${g.id}/`)}>{name(g.label)}</a><span class="muted">{span(g.label)}</span></th>{SCHOOLS.map(([s]) => {
       const es = read(g.id, s), n = links(g.id, s);
       return <td>{es.length ? es.map((e) => <a class="read" href={href(`/document/${e.id}/`)}>{s === "特支" ? e.school.replace("特別支援学校 ", "") : "読む"}</a>) : n ? <a class="where" href={href(`/archive/${g.id}/`)}>リンク {n}件</a> : <span class="muted">{g.id === "2026" ? "公表待ち" : "未調査"}</span>}</td>; })}</tr>)}
   </tbody></table></div>
   <p class="muted">途中の一部改正や、解説・答申・通知は、時期の名前を押すと見られます。「未調査」は、資料がないという意味ではありません。</p>
+  <section id="inforce"><h2>その年に使われていた版</h2>
+    <p>告示から実際に使われるまでには、数年の間があります。年度を選ぶと、その年に学校で使われていた版が分かります。</p>
+    <p id="pickyear" class="pickyear" hidden><label>年度 <input type="number" id="year" min={Math.min(...terms.flatMap((t) => t.spans.map((x) => x.from)))} max={YEAR} step="1" inputmode="numeric" /></label> <label>生まれた年度から <select id="born"><option value="">選ばない</option>{Array.from({ length: 70 }, (_, i) => YEAR - 6 - i).map((y) => <option value={y}>{y}年度（小学校入学 {y + 7}年度）</option>)}</select></label></p>
+    <div class="table"><table class="force"><tbody>{terms.map((t) => <tr><th>{t.label}</th><td>{t.spans.map((x) => <a class="chip" data-from={x.from} data-to={x.to} data-s={t.s} href={href(`/document/${x.e.id}/`)}>{x.from}{x.to === YEAR ? "年度〜" : `〜${x.to}年度`}<span class="n">{x.e.date.slice(0, 4)}年の版</span></a>)}</td></tr>)}</tbody></table></div>
+    <p class="muted">区切りは、その版が施行された日です。高校は、入学した学年から順に切り替わります。切り替えの前の数年は、新しい内容の一部を先に教えることがあります。高校の1960〜1978年の版は、施行日を確認できていないため載せていません。</p>
+  </section>
   <h2>時期を通して調べる資料</h2>
   <DocList items={cross} />
 </Base>
+<script>import "../../scripts/inforce.ts";</script>

@@ -1,5 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import Years from "../../../layouts/Years.astro";
 import Subjects from "../../../layouts/Subjects.astro";
 import { editionLabel, editions, href, jdate, pairs } from "../../../lib/data.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).map((e) => ({ params: { edition: e.id }, props: { e } }));
@@ -10,7 +11,7 @@ const cmp = pairs.filter((p) => p.from === e.id || p.to === e.id);
 <Base title={e.name} description={`${e.name}の本文を教科ごとに読めます。全${e.sections}項目。`}>
   <p class="muted path"><a href={href("/")}>トップ</a></p>
   <h1>{e.school}の{/幼稚/.test(e.school) ? "教育要領" : "学習指導要領"}　{editionLabel(e)}</h1>
-  {others.length > 1 && <nav class="switch" aria-label="年の切り替え"><span class="muted">年</span>{others.map((x) => <a class="chip" href={href(`/document/${x.id}/`)} aria-current={x.id === e.id ? "page" : undefined}>{editionLabel(x)}</a>)}</nav>}
+  {others.length > 1 && <Years current={e.id} items={others.map((x) => ({ x, to: href(`/document/${x.id}/`) }))} />}
   {e.abridged && <p class="note">この版は、文部科学省が「図表・記号等を省略した概要版」として載せているものです。</p>}
   <h2>教科を選ぶ</h2>
   <Subjects e={e} />

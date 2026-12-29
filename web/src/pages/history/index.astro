@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/data.ts";
+---
+<Base title="項目の移り変わり" noindex description="学習指導要領の1つの項目が、1958年からの改訂でどう書きかえられてきたかを並べて見られます。">
+  <p class="muted path" id="path"></p>
+  <h1>この項目の移り変わり</h1>
+  <p class="lead">改訂ごとに、いちばん似ている文を順にたどって並べています。前の版になかった言葉は青、次の版で消える言葉は赤です。</p>
+  <p id="status" role="status">読み込んでいます…</p>
+  <ol class="steps" id="steps"></ol>
+  <p id="after" class="switch" hidden><button class="btn" type="button" id="copy">すべての版を出典つきでコピー</button></p>
+  <p class="muted">文字の並びが似ているものを機械で選んだ候補で、公式の対応表ではありません。分かれたり、まとめられたりした項目は、たどれないことがあります。</p>
+  <noscript><p class="note">表示にはJavaScriptが必要です。<a href={href("/timeline/")}>版の一覧</a>からは、JavaScriptなしで本文を読めます。</p></noscript>
+</Base>
+<script>import "../../scripts/history.ts";</script>

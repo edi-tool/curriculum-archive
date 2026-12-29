@@ -18,6 +18,22 @@
 - [S×UKILAM LOD Easy アプリ](https://sukilam.ldas.jp/) — 確認。学校種・教科・時代などの入口から教材を探せる
 - 学習指導要領コードの推薦アプリの試作（nakamura196）[記事1](https://zenn.dev/nakamura196/articles/17d51d607bc8dc)・[記事2](https://zenn.dev/nakamura196/articles/a1b8210db0480c) — 記事1は [移転先](https://ldas.jp/ja/posts/prototype-of-a-course-of-study-code/) の案内だけを確認
 
+## 画面と機能の参考にしたアーカイブ
+
+2026年12月29日に調べたもの。
+
+- [NDL Ngram Viewer](https://lab.ndl.go.jp/ngramviewer/)（国立国会図書館）— 確認。出現頻度と、全体の量で割った出現比率を切り替えられる。「言葉の移り変わり」の参考
+- [legislation.gov.uk](https://www.legislation.gov.uk/)（英国国立公文書館）— 確認。条文ごとに変更の時系列と版の選択を示す。「項目の移り変わり」と年の帯の参考
+- [中納言・KOTONOHA](https://chunagon.ninjal.ac.jp/)（国立国語研究所、要登録）— 確認。量で調整した頻度、対象の総量、表の保存。用例を前後の文脈つきで並べる方法は、公開資料の要約で確認
+- [e-Gov法令検索](https://laws.e-gov.go.jp/)（デジタル庁）— 確認。時点の指定、改正履歴、条文比較、検索式
+- [法令データベース](https://www.icba.or.jp/horeidb/)（建築行政情報センター、要登録）— 紹介ページを確認。その時点で有効な法令の表示、「または」「除く」の検索、条項ごとの改正履歴
+- [Lawzilla](https://lawzilla.jp/) — トップページを確認。新旧変遷ビュー、ワークノート、Markdownでのコピー
+- [法令データベース](https://jahis.law.nagoya-u.ac.jp/lawdb/)（名古屋大学）— トップページを確認。全文と題名の切り替え、公布日での絞り込み
+- [OpenCHJ-KokuteiRikaTextbooks](https://github.com/togiso/OpenCHJ-KokuteiRikaTextbooks) — 確認。文部省『尋常小学理科書』の児童用3冊（第5学年1910年・1918年、第6学年1919年発行）のXML。READMEにCC BY 4.0の表示。文字の入力はOCRの補正を含めて「Gemini AI」と記されている
+- [ジャパンサーチ マイノート](https://jpsearch.go.jp/static/pdf/usecase/manual_202104.pdf) — 検索結果の要約だけを確認。見つけた資料をため、メモをつける。「控え」の参考
+- [Constitute](https://constituteproject.org/content/about?lang=en)— 検索結果の要約だけを確認。各国の憲法を2つ並べ、抜き書きをためて書き出す
+- [Australian Curriculum](https://www.australiancurriculum.edu.au/help/website-support) — 検索結果の要約だけを確認。学年・領域での絞り込みと、教科の並列表示
+
 ## 発行状況と調べ方
 
 - 国立教育政策研究所教育図書館「[学習指導要領、学習指導要領解説の変遷（発行状況）【昭和33年から平成30年まで】](https://crd.ndl.go.jp/reference/detail?page=man_view&id=2000025356)」2022年10月4日更新 — 確認。解説・指導書の書名と出版年の一覧。収録状況の「発行を確認」の根拠

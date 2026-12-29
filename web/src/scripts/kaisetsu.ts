@@ -1,7 +1,7 @@
-import { terms } from "../lib/normalize.ts";
+import { expand } from "../lib/match.ts";
 import { $, highlight } from "./util.ts";
 // 検索や指導要領の本文から来たとき、言葉に色をつけ、来た場所を示す
-const root = $("#kaisetsu"), ts = terms(new URLSearchParams(location.search).get("q") ?? "");
+const root = $("#kaisetsu"), ts = [...new Set(expand(new URLSearchParams(location.search).get("q") ?? "").flat())];
 if (ts.length) for (const p of root.querySelectorAll<HTMLElement>("p[id]")) highlight(p, ts);
 const jump = () => {
   document.querySelector("#kaisetsu .on, h1.on")?.classList.remove("on");

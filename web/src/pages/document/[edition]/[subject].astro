@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import { commentary, editionLabel, editions, gradesOf, href, jdate, sections } from "../../../lib/data.ts";
+import Years from "../../../layouts/Years.astro";
+import { commentary, editionLabel, editions, gradesOf, href, sections } from "../../../lib/data.ts";
 import { isPartial, sameSubject, subjectLabel } from "../../../lib/labels.ts";
 import type { Section } from "../../../lib/types.ts";
 export const getStaticPaths = () => editions.filter((e) => e.has_text).flatMap((e) => e.subjects.map((s, i) => ({ params: { edition: e.id, subject: s.slug }, props: { e, s, prev: e.subjects[i - 1], next: e.subjects[i + 1] } })));
@@ -11,7 +12,9 @@ secs.forEach((x, i) => { if (secs[i + 1] && secs[i + 1]!.d > x.d) parents.add(x.
 const min = Math.min(...secs.map((x) => x.d));
 // 見出し＝下位の項目を持ち、文になっていない短い項目
 const isHead = (x: Section) => !!x.h || !x.tb && !(!e.coded && /^[(（]/.test(x.t)) && x.t.trim().length <= 32 && !/[。．]$/.test(x.t.trim()) && (parents.has(x.c) || x.d === min);
-const toc = secs.filter((x) => isHead(x) && x.d - min <= 2);
+// 「第1　目標（改行）本文」のように、見出しと文が1項目に入っているもの
+const lead = (x: Section) => x.tb ? null : x.t.trim().match(/^(第[\s　]*[0-9０-９]+[\s　]*[^\n。．]{1,24})\n([\s\S]+)$/);
+const toc = secs.filter((x) => (isHead(x) || lead(x)) && x.d - min <= 2);
 const others = editions.filter((x) => x.school === e.school && x.has_text).map((x) => ({ x, hit: x.subjects.find((y) => sameSubject(y.name, s.name)) }));
 const books = commentary.filter((b) => b.edition === e.id && b.subjects.includes(s.slug));
 const grades = gradesOf(e, s.slug);
@@ -20,27 +23,32 @@ const label = subjectLabel(s.name);
 <Base title={`${s.name}｜${e.name}`} description={`${e.name}「${s.name}」の本文。${secs.length}項目に固定リンクがあります。`}>
   <p class="muted path"><a href={href("/")}>トップ</a> › <a href={href(`/document/${e.id}/`)}>{e.school} {editionLabel(e)}</a></p>
   <h1>{e.school}　{label}</h1>
-  {others.length > 1 && <nav class="switch" aria-label="年の切り替え"><span class="muted">年</span>{others.map(({ x, hit }) => hit ? <a class="chip" href={href(`/document/${x.id}/${hit.slug}/`)} aria-current={x.id === e.id ? "page" : undefined}>{editionLabel(x)}</a> : isPartial(x) ? null : <a class="chip none" href={href(`/document/${x.id}/`)} title="この版には同じ名前の教科がないため、教科の一覧を開きます">{editionLabel(x)}<span class="n">一覧へ</span></a>)}
-    <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>前の版と並べてくらべる</a></nav>}
-  {grades.length > 1 && <div class="switch" id="grades" role="group" aria-label="学年"><span class="muted">学年</span><button type="button" class="chip" data-grade="" aria-pressed="true">全学年</button>{grades.map((g) => <button type="button" class="chip" data-grade={g} aria-pressed="false">{g}年</button>)}</div>}
+  {others.length > 1 && <Years current={e.id} items={others.flatMap(({ x, hit }) => hit ? [{ x, to: href(`/document/${x.id}/${hit.slug}/`) }] : isPartial(x) ? [] : [{ x, to: href(`/document/${x.id}/`), other: true }])} />}
   {e.abridged && <p class="note">この版は、文部科学省が「図表・記号等を省略した概要版」として載せているものです。省略のない文章は官報などの原本で確認してください。</p>}
   {e.erid_format === "text" && <p class="note">保存テキストに誤字が残っています。引用するときは官報などの原本を確認してください。</p>}
   {e.erid_format === "html" && <p class="note">国立教育政策研究所のデータをもとに掲載しています。画像は<a href={e.source!}>保存版</a>を参照してください。引用するときは官報などの原本を確認してください。</p>}
-  <p class="muted">項目の右の「⋯」を押すと、{books.length > 0 && "その項目の解説、"}改訂でのちがい、引用、リンクなどが出ます。{books.map((b) => <a href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
+  <p class="muted">項目の右の「⋯」を押すと、{books.length > 0 && "解説、"}改訂での移り変わり、引用、控えなどを選べます。</p>
+  <p class="switch">{others.length > 1 && <a class="btn small" href={href(`/compare/?ed=${e.id}&code=${secs[0]!.c}`)}>前の版と並べてくらべる</a>}{books.map((b) => <a class="btn small" href={href(`/commentary/${b.id}/`)}>解説 {b.name}を読む</a>)}</p>
+  <div class="readbar">
+    {grades.length > 1 && <div class="seg" id="grades" role="group" aria-label="学年"><button type="button" data-grade="" aria-pressed="true">全学年</button>{grades.map((g) => <button type="button" data-grade={g} aria-pressed="false">{g}年</button>)}</div>}
+    <form id="find" class="find" role="search" hidden><input type="search" aria-label={`${label}の中を探す`} placeholder="この教科の中を探す" autocomplete="off" /><span id="find-n" role="status"></span><button type="button" id="find-prev" aria-label="前の場所へ">↑</button><button type="submit" aria-label="次の場所へ">↓</button></form>
+  </div>
   <div class="reader">
     <div class="toc">
-      {toc.length > 1 && <details open><summary>目次</summary><ol>{toc.map((x) => <li><a class={`l${x.d - min}`} data-g={x.g} href={`#c${x.c}`}>{x.t.trim()}</a></li>)}</ol></details>}
+      {toc.length > 1 && <details open><summary>目次</summary><ol>{toc.map((x) => <li><a class={`l${x.d - min}`} data-g={x.g} href={`#c${x.c}`}>{lead(x)?.[1] ?? x.t.trim()}</a></li>)}</ol></details>}
       <details><summary>ほかの教科</summary><ol>{e.subjects.map((y) => <li><a href={href(`/document/${e.id}/${y.slug}/`)} aria-current={y.slug === s.slug ? "page" : undefined}>{subjectLabel(y.name)}</a></li>)}</ol></details>
     </div>
-    <article id="reader" data-edition={e.id} data-slug={s.slug} data-name={`${e.name} ${s.name}`} data-date={jdate(e.date)} data-source={e.source ?? undefined} data-compare={href("/compare/")}>
-      {secs.map((x) => <div class:list={["sec", isHead(x) && `h h${x.d - min}`]} id={`c${x.c}`} style={x.d > min ? `--d:${Math.min(x.d - min, 6)}` : undefined} data-g={x.g} data-k={x.k?.join(" ")} data-kc={x.kc} data-u={x.u}>{x.tb ? <div class="table"><table>{x.tb.map((r) => <tr>{r.map((c) => c.h ? <th rowspan={c.r} colspan={c.c}>{c.x}</th> : <td rowspan={c.r} colspan={c.c}>{c.x}</td>)}</tr>)}</table></div> : <p class="body">{x.t.trim()}</p>}<button class="pick" type="button" aria-expanded="false" aria-label="この項目のちがい・引用・リンク">⋯</button></div>)}
+    <article id="reader" data-edition={e.id} data-slug={s.slug} data-subject={s.name} data-coded={e.coded ? "" : undefined}>
+      {secs.map((x) => <div class:list={["sec", isHead(x) && `h h${x.d - min}`]} id={`c${x.c}`} style={x.d > min ? `--d:${Math.min(x.d - min, 6)}` : undefined} data-g={x.g} data-k={x.k?.join(" ")} data-kc={x.kc} data-u={x.u}>{x.tb ? <div class="table"><table>{x.tb.map((r) => <tr>{r.map((c) => c.h ? <th rowspan={c.r} colspan={c.c}>{c.x}</th> : <td rowspan={c.r} colspan={c.c}>{c.x}</td>)}</tr>)}</table></div> : <p class="body">{lead(x) ? <><strong>{lead(x)![1]}</strong>{"\n" + lead(x)![2]}</> : x.t.trim()}</p>}<button class="pick" type="button" aria-expanded="false" aria-label="この項目の移り変わり・引用・控え">⋯</button></div>)}
     </article>
   </div>
   <div id="tools" hidden>
-    <a class="btn" id="t-compare" href="#">改訂でのちがいを見る</a>
+    <span id="t-commentary"></span>
+    <a class="btn" id="t-history" href="#">移り変わり</a>
+    <a class="btn" id="t-compare" href="#">前の版と並べる</a>
+    <button class="btn" id="t-note" type="button"></button>
     <button class="btn" id="t-cite" type="button">出典つきでコピー</button>
     <button class="btn" id="t-link" type="button">リンクをコピー</button>
-    <span id="t-commentary"></span>
     <button class="btn" id="t-units" type="button">教科書でのあつかい</button>
     <span class="muted" id="t-code"></span>
   </div>
