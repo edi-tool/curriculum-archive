@@ -5,7 +5,7 @@ import re
 from . import CACHE, catalog, historical
 from .rights import Gate
 
-_CHAPTER_FILE = re.compile(r"chap([1-4])(?:-(\d+))?\.htm")
+_CHAPTER_FILE = re.compile(r"chap([1-5])(?:-(\d+))?\.htm")
 _HEADING = re.compile(r"^第\s*\d+\s*([章節款])\s*(.+)$")
 _ARCHIVE = "https://warp.ndl.go.jp/web/20251203100946/"
 # 章の後ろに併載された、告示本文ではない部分の始まり。
@@ -16,6 +16,9 @@ _SEPARATE = {
 }
 # 表紙・目次、改訂の要点や学校教育法を収録した付録、国研による修正情報。
 _NOT_TEXT = {"index.htm", "app.htm", "kyoikuhou.htm", "errata.html"}
+# 同梱の「学習指導要領資料」は告示本文と別の文部省著作物。
+_EXTRA_PAGES = {"SRC-0330": {"add.htm"}}
+_SPLIT_CHAPTER_THREE = {"SRC-0319", "SRC-0321", "SRC-0322", "SRC-0323", "SRC-0324"}
 # 番号のない見出し（幼稚園教育要領の6領域と、施行期日）
 _PLAIN_HEADS = {"SRC-0320": {"健康", "社会", "自然", "言語", "音楽リズム", "絵画製作"}}
 _SLUGS = historical.SLUGS | {
@@ -76,7 +79,8 @@ def chapter_files(folder, kind: str) -> dict[str, str]:
         index = (folder / "00-index.htm").read_text("utf-8-sig")
         pages = list(dict.fromkeys(re.findall(r'(?i)href="([\w-]+\.html?)(?:#[^"]*)?"', index)))
         saved = {p.name[3:]: p.name for p in folder.glob("[0-9][0-9]-chap*.htm")}
-    pages = [p for p in pages if p not in _NOT_TEXT]
+    excluded = _NOT_TEXT | _EXTRA_PAGES.get(folder.name, set())
+    pages = [p for p in pages if p not in excluded]
     if set(pages) != set(saved):
         raise ValueError(f"目次と保存ファイルが一致しません: {folder.name} {sorted(set(pages) ^ set(saved))}")
     return {p: saved[p] for p in pages}
@@ -119,9 +123,9 @@ def read_subjects(folder, kind: str, school: str) -> list[dict]:
         slug = _SLUGS.get(name, page.removesuffix(".htm"))
         plain = _PLAIN_HEADS.get(folder.name, set()) | {"施行期日"}
         blocks = [(k, level, value) if k != "p" else ("h", 1, value) if compact(value) in plain else heading(value) for k, level, value in body]
-        for name, first, blocks in split_sections(name, first, blocks) if folder.name == "SRC-0319" and page == "chap3.htm" else ():
-            subjects[_SLUGS[name]] = {"name": name, "head": first, "body": blocks}
-        if folder.name == "SRC-0319" and page == "chap3.htm":
+        if folder.name in _SPLIT_CHAPTER_THREE and page == "chap3.htm":
+            for section_name, section_head, section_blocks in split_sections(blocks):
+                subjects[_SLUGS[section_name]] = {"name": section_name, "head": section_head, "body": section_blocks}
             continue
         if slug in subjects and chapter != "1":
             raise ValueError(f"教科等の識別子が重複しています: {slug}")
@@ -135,7 +139,7 @@ def read_subjects(folder, kind: str, school: str) -> list[dict]:
             for slug, s in subjects.items()]
 
 
-def split_sections(name: str, first: str, blocks: list[tuple]) -> list[tuple]:
+def split_sections(blocks: list[tuple]) -> list[tuple]:
     """1ページに複数の節がある章を、節ごと（道徳、特別教育活動、学校行事等）に分ける。"""
     out: list[tuple] = []
     for b in blocks:
