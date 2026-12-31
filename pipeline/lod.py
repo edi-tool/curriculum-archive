@@ -27,6 +27,11 @@ MAIN_SCHOOL = {  # 版の単位になる学校種 -> (slug, 表示名, 略称)
     "BlindElementaryAndLowerSecondaryDept": ("snes-blind-elementary-lower", "盲学校 小学部・中学部", "特支"),
     "DeafElementaryAndLowerSecondaryDept": ("snes-deaf-elementary-lower", "聾学校 小学部・中学部", "特支"),
     "IntellectualElementaryAndLowerSecondaryDept": ("snes-intellectual-elementary-lower", "養護学校（精神薄弱教育） 小学部・中学部", "特支"),
+    "PhysicalElementaryAndLowerSecondaryDept": ("snes-physical-elementary-lower", "養護学校（肢体不自由教育） 小学部・中学部", "特支"),
+    "HealthElementaryAndLowerSecondaryDept": ("snes-health-elementary-lower", "養護学校（病弱教育） 小学部・中学部", "特支"),
+    "IntellectualUpperSecondaryDept": ("snes-intellectual-upper", "養護学校（精神薄弱教育） 高等部", "特支"),
+    "PhysicalUpperSecondaryDept": ("snes-physical-upper", "養護学校（肢体不自由教育） 高等部", "特支"),
+    "HealthUpperSecondaryDept": ("snes-health-upper", "養護学校（病弱教育） 高等部", "特支"),
 }
 _SECTION_LABEL = [("Intellectual", "知的障害"), ("VHPH", "視・聴・肢・病"), ("Visual", "視覚障害"), ("Hearing", "聴覚障害"),
                   ("Physical", "肢体不自由"), ("Health", "病弱"), ("NC", "通則")]
