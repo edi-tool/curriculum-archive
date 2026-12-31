@@ -133,6 +133,27 @@ def test_erid_items_are_not_joined(old):
             assert not [t for t in ts if re.search(r"[。標容] [（(][0-9０-９ア-ン]+[）)]　", t)]
 
 
+def test_erid_editions_of_1971_to_2007_hold_only_the_notice(old):
+    """奥付、別の告示、移行措置の省令を持たず、1979年の特別支援の版は1989年の版と同じ区分にする。"""
+    ids = {k for k in old if re.fullmatch(r"snes-.+-(1971|1972|1979)-\1", k)} | {"upper-secondary-1999-2007"}
+    assert len(ids) == 13
+    for i in ids:
+        texts = [s["t"] for sub in old[i]["subjects"] for s in sub["sections"]]
+        assert not any(re.search(r"初版発行|年[0-9０-９]+月[0-9０-９]+日発行|定価[0-9０-９　 ]|告示第154号|移行措置関係規定|（抄）", t) for t in texts)
+    names = {i: [s["name"] for s in old[i]["subjects"]] for i in ids}
+    for part in ("elementary-lower", "upper"):
+        assert set(n for n in names[f"snes-{part}-1979-1979"] if n != "附則") == {s["name"] for s in old[f"snes-{part}-1989-1989"]["subjects"]}
+    assert set(names["upper-secondary-1999-2007"]) == {s["name"] for s in old["upper-secondary-1999-2003-12"]["subjects"]}
+
+
+def test_two_column_tables_become_items():
+    cell = lambda x: {"x": x}
+    assert erid.unfold_columns([("t", 0, [[cell("（１）　甲\nア　乙\nの続き"), cell("（２）　丙")]])]) == [
+        ("p", 0, "（１）　甲"), ("p", 0, "ア　乙の続き"), ("p", 0, "（２）　丙")]
+    table = [("t", 0, [[cell("教科"), cell("単位")]])]
+    assert erid.unfold_columns(table) == table
+
+
 def test_erid_import_stops_when_a_chapter_is_missing(tmp_path):
     (tmp_path / "00-index.htm").write_text('<a href="chap1.htm">1</a><a href="chap2.htm">2</a><a href="errata.html">x</a>', "utf-8")
     (tmp_path / "01-chap1.htm").write_text("<body>", "utf-8")

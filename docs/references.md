@@ -7,7 +7,7 @@
 - [学習指導要領LOD](https://w3id.org/jp-cos/) — 2008年改訂以降の本文、コード、階層、解説のページとの対応
 - [教科書LOD](https://w3id.org/jp-textbook/) — 教科書の書誌と、単元と指導要領の対応
 - 文部科学省の旧学習指導要領 [平成元年版](https://www.mext.go.jp/a_menu/shotou/old-cs/index.htm)・[平成10・11年版](https://www.mext.go.jp/a_menu/shotou/cs/index.htm) — 1989年・1998年改訂の本文
-- 国立教育政策研究所の学習指導要領の一覧（[国立国会図書館WARPの2025年11月1日の保存版](https://warp.ndl.go.jp/web/20251101090752/https://erid.nier.go.jp/guideline.html)） — 1958〜1978年の本文と、目録の所在情報
+- 国立教育政策研究所の学習指導要領の一覧（[国立国会図書館WARPの2025年11月1日の保存版](https://warp.ndl.go.jp/web/20251101090752/https://erid.nier.go.jp/guideline.html)） — 1958〜1979年と2007年（高校の一部改正）の本文と、目録の所在情報
 - 文部科学省の[学習指導要領解説](https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm) — 解説の本文
 - 文部科学省の[学習指導要領コードの表](https://www.mext.go.jp/a_menu/other/data_00001.htm) — 本文のもとになったコード表の版の点検
 
